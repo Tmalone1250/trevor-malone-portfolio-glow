@@ -89,6 +89,9 @@ describe("Mission 2028 Portfolio Application", () => {
   it("renders /about, /research, /lab, /certifications, /articles, /contact, and 404 routes", () => {
     renderAtRoute("/about");
     expect(screen.getByRole("heading", { name: /About Trevor Malone/i })).toBeInTheDocument();
+    expect(screen.getByText(/Securitas/i)).toBeInTheDocument();
+    expect(screen.getByText(/ITRenew/i)).toBeInTheDocument();
+    expect(screen.getByText(/Technical Capabilities/i)).toBeInTheDocument();
 
     renderAtRoute("/research");
     expect(
@@ -102,8 +105,11 @@ describe("Mission 2028 Portfolio Application", () => {
 
     renderAtRoute("/certifications");
     expect(
-      screen.getByRole("heading", { name: /Certifications & Preparation/i })
+      screen.getByRole("heading", { name: /Certifications & Professional Development/i })
     ).toBeInTheDocument();
+    expect(screen.getByText(/Texas Level II Security Officer Registration/i)).toBeInTheDocument();
+    expect(screen.getByText(/Current Certification Preparation/i)).toBeInTheDocument();
+    expect(screen.getByText(/Future Certification Objectives/i)).toBeInTheDocument();
 
     renderAtRoute("/articles");
     expect(screen.getByRole("heading", { name: /Technical Articles/i })).toBeInTheDocument();
