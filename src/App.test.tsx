@@ -1,9 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import App from "./App";
+import { validateAndFilterPublished } from "./content/publishing";
+import { RESEARCH_INITIATIVES } from "./content/research";
+import { SafeMarkdown } from "./components/common/SafeMarkdown";
 
 function renderAtRoute(path: string) {
+  cleanup();
   window.history.pushState({}, "", path);
   return render(<App />);
 }
@@ -142,5 +146,63 @@ describe("Mission 2028 Portfolio Application", () => {
 
     renderAtRoute("/projects/unknown-slug-xyz");
     expect(screen.getByText("404")).toBeInTheDocument();
+  });
+
+  it("renders all 5 planned research initiatives, initiative detail, and honest empty states", () => {
+    expect(RESEARCH_INITIATIVES).toHaveLength(5);
+    renderAtRoute("/research");
+    expect(screen.getByText(/R-001 — Network Intelligence Agent/i)).toBeInTheDocument();
+    expect(screen.getByText(/R-005 — Agentic Network Defense Framework/i)).toBeInTheDocument();
+    expect(screen.getByText(/Initial Priority/i)).toBeInTheDocument();
+    expect(screen.getByText(/No Publications Yet/i)).toBeInTheDocument();
+
+    renderAtRoute("/research/network-intelligence-agent");
+    expect(
+      screen.getByRole("heading", { name: /R-001 — Network Intelligence Agent/i })
+    ).toBeInTheDocument();
+
+    renderAtRoute("/research/unknown-initiative-xyz");
+    expect(screen.getByText("404")).toBeInTheDocument();
+
+    renderAtRoute("/articles");
+    expect(screen.getByText(/Articles in Preparation/i)).toBeInTheDocument();
+
+    renderAtRoute("/articles/unpublished-or-unknown");
+    expect(screen.getByText("404")).toBeInTheDocument();
+  });
+
+  it("excludes drafts, rejects duplicate slugs/invalid metadata, and blocks unsafe markdown URLs", () => {
+    const filtered = validateAndFilterPublished([
+      { id: "1", slug: "pub-1", title: "Published", publicationStatus: "published" },
+      { id: "2", slug: "draft-1", title: "Draft", publicationStatus: "draft" },
+    ]);
+    expect(filtered).toHaveLength(1);
+    expect(filtered[0].slug).toBe("pub-1");
+
+    expect(() =>
+      validateAndFilterPublished([
+        { id: "1", slug: "dup", title: "A", publicationStatus: "published" },
+        { id: "2", slug: "dup", title: "B", publicationStatus: "draft" },
+      ])
+    ).toThrow(/Duplicate publication slug/i);
+
+    expect(() =>
+      validateAndFilterPublished([
+        { id: "", slug: "bad", title: "Bad", publicationStatus: "published" },
+      ])
+    ).toThrow(/Invalid publication metadata/i);
+
+    render(
+      <SafeMarkdown
+        content={"## Heading\n\n[Bad](javascript:alert(1)) and [DataBad](data:text/html,<script>alert(1)</script>) and [Good](https://example.com)"}
+      />
+    );
+    expect(screen.getByRole("heading", { name: "Heading" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Bad" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "DataBad" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Good" })).toHaveAttribute(
+      "href",
+      "https://example.com"
+    );
   });
 });
