@@ -8,45 +8,85 @@ function renderAtRoute(path: string) {
   return render(<App />);
 }
 
-describe("Portfolio Application", () => {
-  it("renders the homepage with About, Featured Projects, Certifications, and Contact sections", () => {
+describe("Mission 2028 Portfolio Application", () => {
+  it("renders the redesigned homepage with approved headline, 4 disciplines, and featured projects", () => {
     renderAtRoute("/");
-    expect(screen.getByRole("heading", { name: /About Trevor/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /Certifications & Credentials/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /Let's Work Together/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /Building Intelligent Defensive Systems\./i })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Network Engineering$/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Defensive Cybersecurity$/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Defensive AI$/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Software Engineering$/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Leno AI/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /Snorkel AI — Project Terminus/i })
+    ).toBeInTheDocument();
   });
 
-  it("renders static professional contact links with the verified email and no retired form", () => {
+  it("renders static professional contact links with verified email and no retired form", () => {
     renderAtRoute("/");
-    const emailLinks = screen.getAllByRole("link", { name: /malonetrevor12@gmail\.com|Email Me/i });
-    expect(emailLinks.length).toBeGreaterThanOrEqual(2);
+    const emailLinks = screen.getAllByRole("link", {
+      name: /malonetrevor12@gmail\.com/i,
+    });
+    expect(emailLinks.length).toBeGreaterThanOrEqual(1);
     for (const link of emailLinks) {
       expect(link).toHaveAttribute("href", "mailto:malonetrevor12@gmail.com");
     }
 
     const linkedinLinks = screen.getAllByRole("link", { name: /linkedin/i });
-    expect(linkedinLinks.some((l) => l.getAttribute("href") === "https://www.linkedin.com/in/trevor-malone-dev/")).toBe(true);
+    expect(
+      linkedinLinks.some(
+        (l) => l.getAttribute("href") === "https://www.linkedin.com/in/trevor-malone-dev/"
+      )
+    ).toBe(true);
 
-    const githubLink = screen.getByRole("link", { name: /GitHub/i });
-    expect(githubLink).toHaveAttribute("href", "https://github.com/Tmalone1250");
+    const githubLinks = screen.getAllByRole("link", { name: /github/i });
+    expect(
+      githubLinks.some((l) => l.getAttribute("href") === "https://github.com/Tmalone1250")
+    ).toBe(true);
 
     expect(document.querySelector("form")).toBeNull();
-    expect(screen.queryByRole("button", { name: /Send Message/i })).toBeNull();
   });
 
-  it("renders the Projects page on /projects and supports client-side navigation back home", () => {
+  it("renders /projects with domain filters and no nonfunctional # links", () => {
     renderAtRoute("/projects");
-    expect(screen.getByRole("heading", { name: /Snorkel AI — Project Terminus/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /KinetiFi/i })).toBeInTheDocument();
-    expect(screen.getAllByText(/Leno AI/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole("heading", { name: /^Projects$/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Aetherium RPG/i })).toBeInTheDocument();
 
-    const backLink = screen.getByRole("link", { name: /Back to Home/i });
-    fireEvent.click(backLink);
-    expect(window.location.pathname).toBe("/");
-    expect(screen.getByRole("heading", { name: /About Trevor/i })).toBeInTheDocument();
+    const allLinks = Array.from(document.querySelectorAll("a"));
+    expect(allLinks.some((a) => a.getAttribute("href") === "#")).toBe(false);
+
+    fireEvent.click(screen.getByRole("button", { name: /Defensive AI/i }));
+    expect(screen.getByRole("heading", { name: /Leno AI/i })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /Aetherium RPG/i })).toBeNull();
   });
 
-  it("renders the 404 NotFound page for unknown routes", () => {
+  it("renders /about, /research, /lab, /certifications, /articles, /contact, and 404 routes", () => {
+    renderAtRoute("/about");
+    expect(screen.getByRole("heading", { name: /About Trevor Malone/i })).toBeInTheDocument();
+
+    renderAtRoute("/research");
+    expect(
+      screen.getByRole("heading", { name: /Defensive AI & Cybersecurity Research/i })
+    ).toBeInTheDocument();
+
+    renderAtRoute("/lab");
+    expect(
+      screen.getByRole("heading", { name: /Network Engineering Home Lab/i })
+    ).toBeInTheDocument();
+
+    renderAtRoute("/certifications");
+    expect(
+      screen.getByRole("heading", { name: /Certifications & Preparation/i })
+    ).toBeInTheDocument();
+
+    renderAtRoute("/articles");
+    expect(screen.getByRole("heading", { name: /Technical Articles/i })).toBeInTheDocument();
+
+    renderAtRoute("/contact");
+    expect(screen.getByRole("heading", { name: /Professional Contact/i })).toBeInTheDocument();
+
     renderAtRoute("/nonexistent-route-123");
     expect(screen.getByText("404")).toBeInTheDocument();
   });
