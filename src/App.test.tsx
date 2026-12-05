@@ -49,17 +49,41 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(document.querySelector("form")).toBeNull();
   });
 
-  it("renders /projects with domain filters and no nonfunctional # links", () => {
+  it("renders /projects with the 6 retained projects, domain filters, and no removed projects", () => {
     renderAtRoute("/projects");
     expect(screen.getByRole("heading", { name: /^Projects$/i })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /Aetherium RPG/i })).toBeInTheDocument();
+    for (const title of [
+      "Leno AI",
+      "Snorkel AI — Project Terminus",
+      "KinetiFi",
+      "AceMyInterview",
+      "Auto-Tensor",
+      "Alchemy Guild",
+    ]) {
+      expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+    }
+
+    for (const removed of [
+      "Aetherium RPG",
+      "Auto Yield DeFi Vault",
+      "LENOAI Stake Rewards dApp",
+      "LENOAI Faucet dApp",
+      "DeFi Lending Pool",
+      "DeFi Vault dApp",
+    ]) {
+      expect(screen.queryByRole("heading", { name: removed })).toBeNull();
+    }
 
     const allLinks = Array.from(document.querySelectorAll("a"));
     expect(allLinks.some((a) => a.getAttribute("href") === "#")).toBe(false);
 
     fireEvent.click(screen.getByRole("button", { name: /Defensive AI/i }));
     expect(screen.getByRole("heading", { name: /Leno AI/i })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: /Aetherium RPG/i })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /Alchemy Guild/i })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /Blockchain Archive/i }));
+    expect(screen.getByRole("heading", { name: /Alchemy Guild/i })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /Leno AI/i })).toBeNull();
   });
 
   it("renders /about, /research, /lab, /certifications, /articles, /contact, and 404 routes", () => {
