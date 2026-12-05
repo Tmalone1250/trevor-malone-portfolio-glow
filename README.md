@@ -1,20 +1,37 @@
 # Trevor Malone Portfolio
 
-This is the personal portfolio website for Trevor Malone, Software and AI Engineer. It showcases professional background, featured projects, technical skills, and provides a contact form for direct communication.
+Personal portfolio website for Trevor Malone, Software and AI Engineer. It showcases professional background, featured projects, certifications, and professional contact links.
 
-## Features
-- Modern, responsive React + Vite frontend
-- About, Projects, and Contact sections
-- Animated UI with Tailwind CSS
-- Dynamic contact form that sends messages directly to Trevor Malone's email
+## Tech stack
+Vite, React 18, TypeScript, Tailwind CSS, shadcn/ui, React Router. The site is a static single-page app with no backend.
 
-## What technologies are used for this project?
+## Package manager
+**npm** is canonical (`package-lock.json`). Do not use bun/yarn/pnpm or commit other lockfiles.
 
-This project is built with:
+## Development
+```sh
+npm ci          # clean, reproducible install from the lockfile
+npm run dev     # dev server on http://localhost:8080
+npm run lint
+npx tsc -p tsconfig.app.json --noEmit
+```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## Production build
+```sh
+npm run build   # outputs dist/
+npm run preview # serve the build locally
+```
+`vercel.json` rewrites all routes to `index.html` for client-side routing.
 
+## Contact architecture
+The contact section contains static links only (email via `mailto:`, LinkedIn, GitHub). There is no form submission, server, API, database, or authentication system. The former Express/Gmail contact backend was retired.
+
+## Environment and credentials
+The application requires **no environment variables or secrets**. Never commit `.env*` files, keys, or tokens; `.gitignore` blocks common credential files. If a secret is ever needed, store it in the hosting provider's environment settings, not in the repository.
+
+## Known security limitations
+- A historical Gmail credential remains in Git history (the repository is public). It was removed from the current tree only; treat it as compromised and keep it revoked. History has not been rewritten.
+- No Content Security Policy or security headers are configured yet.
+- `npm audit` currently reports known vulnerabilities in dependencies (see the Phase 0C report); remediation is planned.
+- Lint currently reports pre-existing errors in a few files; no CI is configured yet.
+- Some images are loaded from third-party hosts (GitHub, Unsplash, ImageKit).

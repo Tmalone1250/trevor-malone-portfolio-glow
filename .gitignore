@@ -23,4 +23,18 @@ dist-ssr
 *.sln
 *.sw?
 
+# Environment files and local credential artifacts (never commit secrets)
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+id_rsa*
+id_ed25519*
+credentials.json
+service-account*.json
+*.secret
+*.secrets
