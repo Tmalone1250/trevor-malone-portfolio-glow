@@ -31,7 +31,7 @@ export function ContactSection() {
                   </div>
                   <div>
                     <div className="font-medium">Email</div>
-                    <a href="mailto:malonetrevor16@gmail.com" className="text-muted-foreground hover:text-primary">malonetrevor16@gmail.com</a>
+                    <a href="mailto:malonetrevor12@gmail.com" className="text-muted-foreground hover:text-primary">malonetrevor12@gmail.com</a>
                   </div>
                 </motion.div>
 
@@ -78,7 +78,7 @@ export function ContactSection() {
               </p>
               <div className="space-y-4">
                 <Button size="lg" className="w-full" asChild>
-                  <a href="mailto:malonetrevor16@gmail.com">Email Me</a>
+                  <a href="mailto:malonetrevor12@gmail.com">Email Me</a>
                 </Button>
                 <Button size="lg" variant="outline" className="w-full" asChild>
                   <a href="https://www.linkedin.com/in/trevor-malone-dev/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
