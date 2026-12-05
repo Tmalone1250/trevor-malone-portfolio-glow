@@ -110,6 +110,11 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(screen.getByText(/Texas Level II Security Officer Registration/i)).toBeInTheDocument();
     expect(screen.getByText(/Current Certification Preparation/i)).toBeInTheDocument();
     expect(screen.getByText(/Future Certification Objectives/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^CompTIA Network\+$/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^CompTIA Security\+$/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /AWS Solutions Architect – Associate/i })
+    ).toBeInTheDocument();
 
     renderAtRoute("/articles");
     expect(screen.getByRole("heading", { name: /Technical Articles/i })).toBeInTheDocument();
@@ -118,6 +123,24 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(screen.getByRole("heading", { name: /Professional Contact/i })).toBeInTheDocument();
 
     renderAtRoute("/nonexistent-route-123");
+    expect(screen.getByText("404")).toBeInTheDocument();
+  });
+
+  it("renders /projects/:slug for valid slugs and 404 for unknown project slugs", () => {
+    renderAtRoute("/projects/leno-ai");
+    expect(screen.getByRole("heading", { name: /^Leno AI$/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /View Project/i })).toHaveAttribute(
+      "href",
+      "https://lenoai.dev"
+    );
+    expect(screen.getByRole("link", { name: /Back to Engineering Archive/i })).toHaveAttribute(
+      "href",
+      "/projects"
+    );
+    // Optional sections without verified content must not render
+    expect(screen.queryByRole("heading", { name: /System Architecture/i })).toBeNull();
+
+    renderAtRoute("/projects/unknown-slug-xyz");
     expect(screen.getByText("404")).toBeInTheDocument();
   });
 });

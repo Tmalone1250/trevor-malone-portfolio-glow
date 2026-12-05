@@ -1,4 +1,5 @@
-import { ExternalLink } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import type { ProjectItem } from "@/content/types";
 import { StatusBadge } from "./StatusBadge";
 
@@ -23,8 +24,15 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
         </div>
       </div>
 
-      {project.link && (
-        <div className="pt-2">
+      <div className="flex flex-wrap items-center gap-4 pt-2">
+        <Link
+          to={`/projects/${project.slug}`}
+          className="inline-flex items-center gap-1 text-sm font-medium text-[#E2E8F0] hover:text-[#38BDF8]"
+        >
+          Details
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+        {project.link && (
           <a
             href={project.link}
             target="_blank"
@@ -34,8 +42,8 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
             View Project
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
-        </div>
-      )}
+        )}
+      </div>
     </article>
   );
 }
