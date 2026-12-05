@@ -3,6 +3,8 @@ import React from "react";
 function isSafeUrl(url: string): boolean {
   const trimmed = url.trim();
   if (!trimmed) return false;
+  // Reject protocol-relative URLs (e.g. //evil.com)
+  if (trimmed.startsWith("//")) return false;
   if (trimmed.startsWith("/") || trimmed.startsWith("#")) return true;
   try {
     const parsed = new URL(trimmed);

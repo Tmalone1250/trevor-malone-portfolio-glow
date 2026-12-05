@@ -7,6 +7,7 @@ import ProjectDetail from "./pages/ProjectDetail";
 import Research from "./pages/Research";
 import ResearchDetail from "./pages/ResearchDetail";
 import Lab from "./pages/Lab";
+import LabDetail from "./pages/LabDetail";
 import Certifications from "./pages/Certifications";
 import Articles from "./pages/Articles";
 import ArticleDetail from "./pages/ArticleDetail";
@@ -24,6 +25,7 @@ const App = () => (
         <Route path="/research" element={<Research />} />
         <Route path="/research/:slug" element={<ResearchDetail />} />
         <Route path="/lab" element={<Lab />} />
+        <Route path="/lab/:slug" element={<LabDetail />} />
         <Route path="/certifications" element={<Certifications />} />
         <Route path="/articles" element={<Articles />} />
         <Route path="/articles/:slug" element={<ArticleDetail />} />

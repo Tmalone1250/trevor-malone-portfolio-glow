@@ -194,15 +194,40 @@ describe("Mission 2028 Portfolio Application", () => {
 
     render(
       <SafeMarkdown
-        content={"## Heading\n\n[Bad](javascript:alert(1)) and [DataBad](data:text/html,<script>alert(1)</script>) and [Good](https://example.com)"}
+        content={
+          "## Heading\n\n[Bad](javascript:alert(1)) [Mixed](JaVaScRiPt:alert(1)) [ProtoRel](//evil.com) [DataBad](data:text/html,<script>alert(1)</script>) and [Good](https://example.com)\n\n<script>alert(1)</script>\n\n| ColA | ColB |\n| --- | --- |\n| Val1 | Val2 |\n\n```\nconst x = 1;\n```"
+        }
       />
     );
     expect(screen.getByRole("heading", { name: "Heading" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Bad" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Mixed" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "ProtoRel" })).toBeNull();
     expect(screen.queryByRole("link", { name: "DataBad" })).toBeNull();
     expect(screen.getByRole("link", { name: "Good" })).toHaveAttribute(
       "href",
       "https://example.com"
     );
+    expect(document.querySelector("script")).toBeNull();
+    expect(screen.getByText("Val1")).toBeInTheDocument();
+  });
+
+  it("renders /lab with 6 categories, honest empty state, and 404 for unknown lab slugs", () => {
+    renderAtRoute("/lab");
+    expect(screen.getByRole("heading", { name: /Network Engineering Home Lab/i })).toBeInTheDocument();
+    for (const cat of [
+      "Network Fundamentals",
+      "Routing & Switching",
+      "Network Services",
+      "Network Security",
+      "Monitoring & Troubleshooting",
+      "Infrastructure & Automation",
+    ]) {
+      expect(screen.getByRole("button", { name: cat })).toBeInTheDocument();
+    }
+    expect(screen.getByText(/No Published Lab Exercises Yet/i)).toBeInTheDocument();
+
+    renderAtRoute("/lab/unknown-lab-xyz");
+    expect(screen.getByText("404")).toBeInTheDocument();
   });
 });

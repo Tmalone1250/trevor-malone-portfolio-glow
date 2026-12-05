@@ -12,9 +12,15 @@
 - `archived`: Excluded from active public listings.
 
 ## 3. OPSEC & Pre-Publication Review Checklist
-Before setting `publicationStatus: "published"`, verify:
+Before setting `publicationStatus: "published"` on any research publication, technical article, or network lab exercise, verify:
 1. No credentials, API keys, tokens, or `.env` values.
-2. No private home network IPs, MAC addresses, hostnames, ISP details, or firewall dumps (use RFC 5737 `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24` or clearly labeled synthetic examples).
-3. No employer/client-confidential procedures, restricted datasets, or unauthorized network telemetry.
-4. All images use locally hosted assets in `public/media/` with descriptive `alt` text.
-5. Run `npm run lint`, `npm test`, `npm run build`, and `npx tsc -p tsconfig.app.json --noEmit` before committing.
+2. No private home network topology details, public IP addresses, internal hostnames, MAC addresses, device identifiers, or VPN/remote access configurations. Use RFC 5737 (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`) or clearly labeled synthetic lab-only addressing.
+3. No employer/client-confidential procedures, restricted datasets, packet captures, or unauthorized network telemetry.
+4. No sensitive screenshots or embedded image metadata (strip EXIF/GPS metadata before committing).
+5. All images use locally hosted assets in `public/media/` with descriptive `alt` text.
+6. Run `npm run lint`, `npm test`, `npm run build`, and `npx tsc -p tsconfig.app.json --noEmit` before committing.
+
+## 4. Network Engineering Home Lab Documentation
+- Lab exercises live in `src/content/lab.ts` (use `docs/templates/network-lab.md` as a starting template).
+- Distinguish `completionStatus` (`"planned" | "in-progress" | "completed"`) from `publicationStatus` (`"draft" | "published" | "archived"`).
+- Clearly label simulated environments (e.g., Cisco Packet Tracer, container labs) vs. physical hardware.
