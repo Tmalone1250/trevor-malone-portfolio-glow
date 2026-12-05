@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate & Security Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        # actions/checkout v4.2.2
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c8af683
+
+      - name: Setup Node.js
+        # actions/setup-node v4.4.0
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npx tsc -p tsconfig.app.json --noEmit
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Automated tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Dependency vulnerability gate (high/critical)
+        run: npm audit --audit-level=high
+
+      - name: Current-state secret scan (HEAD only)
+        run: |
+          if git ls-files | grep -qiE '(^|/)\.env(\.|$)|\.pem$|\.key$|id_rsa|id_ed25519|credentials\.json'; then
+            echo "ERROR: Sensitive file pattern detected in tracked files."
+            exit 1
+          fi
+          if git grep -I -n -E '(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|BEGIN [A-Z ]*PRIVATE KEY|xox[bp]-|AIza[0-9A-Za-z_-]{30,})' | sed 's/:.*/: <redacted>/' | grep -q '<redacted>'; then
+            echo "ERROR: Potential secret pattern detected in tracked files."
+            exit 1
+          fi
+          echo "Current-state secret scan passed."
