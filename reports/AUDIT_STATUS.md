@@ -5,14 +5,14 @@
 
 ## Current Summary
 
-- **Latest Report:** [phase_2d1_history_sanitization_preparation.md](./phase_2d1_history_sanitization_preparation.md) (2026-12-06)
-- **Total Indexed Reports:** 4
+- **Latest Report:** [phase_2d2_isolated_history_sanitization.md](./phase_2d2_isolated_history_sanitization.md) (2026-12-06)
+- **Total Indexed Reports:** 5
 - **Open Findings in Latest Report:** 3 (3 release blockers)
 
 ### Latest Release Gates
 
-- **Phase 2D.2 (Isolated History Sanitization):** **GO (Conditional on installing `git-filter-repo` and explicit owner authorization)**
-- **Production Release / Merge to `main`:** **NO-GO** (blocked by `F-001`, `F-006`, `F-007`)
+- **Phase 2D.3 (Remote Synchronization via `--force-with-lease` — pending Vercel pause confirmation & explicit owner authorization):** **GO (Conditional on Vercel Pause & Owner Authorization)**
+- **Production Release / Merge to `main`:** **NO-GO** (blocked by `F-001` remote sync, `F-006`, `F-007`)
 
 ---
 
@@ -24,13 +24,14 @@
 | [phase_2b_corrective_remediation_report.md](./phase_2b_corrective_remediation_report.md) | Phase 2B Corrective Remediation Report | 2026-12-06 | 9 | `0ec94e689f6b` |
 | [phase_2c_repository_deployment_preflight.md](./phase_2c_repository_deployment_preflight.md) | Phase 2C Repository Security & Deployment Preflight | 2026-12-06 | 3 | `6dec64bf46c8` |
 | [phase_2d1_history_sanitization_preparation.md](./phase_2d1_history_sanitization_preparation.md) | Phase 2D.1 Historical Sanitization Preparation Report | 2026-12-06 | 3 | `30561a79933a` |
+| [phase_2d2_isolated_history_sanitization.md](./phase_2d2_isolated_history_sanitization.md) | Phase 2D.2 Isolated History Sanitization Report | 2026-12-06 | 3 | `f205bfaa4205` |
 
 ---
 
-## Active Findings Backlog (phase_2d1_history_sanitization_preparation.md)
+## Active Findings Backlog (phase_2d2_isolated_history_sanitization.md)
 
 | ID | Severity | Component | Summary | Blocker? |
 | :--- | :--- | :--- | :--- | :--- |
-| **F-001** | **CRITICAL** | Git history (.env) | Historical .env (d8852911) reachable across all branches. Gmail revocation OWNER-CONFIRMED (2026-12-06); awaiting sudo apt-get install git-filter-repo, Vercel pause confirmation, and Phase 2D.2 execution authorization. | YES |
+| **F-001** | **CRITICAL** | Remote Git history (.env) | Sanitized locally in /tmp/mission-2028-sanitize.git; remote origin branches (main, dev) still retain fd150129 until Phase 2D.3 coordinated --force-with-lease push executes. | YES |
 | **F-006** | **MEDIUM** | vercel.json | CSP remains Content-Security-Policy-Report-Only; preview validation deferred to Phase 2E. | YES |
 | **F-007** | **MEDIUM** | GitHub / Vercel | main branch protection false; remote CI run, Vercel env vars, runtime config, and canonical production domain remain unverified. | YES |
