@@ -5,13 +5,13 @@
 
 ## Current Summary
 
-- **Latest Report:** [phase_2b_corrective_remediation_report.md](./phase_2b_corrective_remediation_report.md) (2026-12-06)
-- **Total Indexed Reports:** 2
-- **Open Findings in Latest Report:** 9 (3 release blockers)
+- **Latest Report:** [phase_2c_repository_deployment_preflight.md](./phase_2c_repository_deployment_preflight.md) (2026-12-06)
+- **Total Indexed Reports:** 3
+- **Open Findings in Latest Report:** 3 (3 release blockers)
 
 ### Latest Release Gates
 
-- **Phase 2C (Remote Preflight, CSP Preview Validation & Sanitization Planning):** **GO**
+- **Phase 2D (History Sanitization Preparation — pending owner confirmation & `git-filter-repo`):** **GO (Conditional on Owner Authorization)**
 - **Production Release / Merge to `main`:** **NO-GO** (blocked by `F-001`, `F-006`, `F-007`)
 
 ---
@@ -22,19 +22,14 @@
 | :--- | :--- | :--- | :--- | :--- |
 | [phase_2a_comprehensive_release_readiness_audit.md](./phase_2a_comprehensive_release_readiness_audit.md) | Phase 2A Comprehensive Release Readiness Audit | 2026-12-06 | 9 | `6170f9e318fd` |
 | [phase_2b_corrective_remediation_report.md](./phase_2b_corrective_remediation_report.md) | Phase 2B Corrective Remediation Report | 2026-12-06 | 9 | `0ec94e689f6b` |
+| [phase_2c_repository_deployment_preflight.md](./phase_2c_repository_deployment_preflight.md) | Phase 2C Repository Security & Deployment Preflight | 2026-12-06 | 3 | `7f4ceb51c9b5` |
 
 ---
 
-## Active Findings Backlog (phase_2b_corrective_remediation_report.md)
+## Active Findings Backlog (phase_2c_repository_deployment_preflight.md)
 
 | ID | Severity | Component | Summary | Blocker? |
 | :--- | :--- | :--- | :--- | :--- |
-| **F-001** | **CRITICAL** | Git history (.env, server.js) | Open (Owner-Gated): Historical .env remains in Git history across branches. No history rewrite or credential restoration performed; awaiting explicit owner confirmation of Gmail App Password revocation and sanitization authorization. | YES |
-| **F-002** | **HIGH** | scripts/publish-filter.ts, vite.config.ts, scripts/test-bundle-confidentiality.mjs | Resolved: Replaced runtime-only filtering with AST-based publishFilterPlugin() (apply: "build") stripping draft/archived entries from RESEARCH_PUBLICATIONS, ARTICLES, and LAB_EXERCISES before bundling, plus CI confidentiality gate. | No |
-| **F-003** | **HIGH** | src/components/common/SafeMarkdown.tsx, src/lib/urlValidation.ts | Resolved: Migrated to react-markdown@^10.1.0 + remark-gfm@^4.0.1 (no rehype-raw/MDX) with centralized validateSafeLinkUrl / validateSafeImageUrl blocking /\, \\, //, control chars, encoded backslashes, http:, and external images. | No |
-| **F-004** | **MEDIUM** | reports/, docs/AUDIT_WORKFLOW.md | Resolved: Reconciled Phase 1F (00eafa0) and documentation commits (02888b4, ff9a8a9) into baseline and preserved audit workflow. | No |
-| **F-005** | **MEDIUM** | src/components/common/SectionHeading.tsx, 7 top-level pages | Resolved: Added as?: "h1" \| "h2" prop and set as="h1" on /about, /projects, /research, /lab, /certifications, /articles, and /contact (verified h1Count === 1 across all 11 routes). | No |
-| **F-006** | **MEDIUM** | vercel.json | Partially Remediated (Report-Only Retained): Pruned unused images.unsplash.com and ik.imagekit.io from img-src; retained Content-Security-Policy-Report-Only pending preview validation before switching to enforcing mode. | YES |
-| **F-007** | **MEDIUM** | .nvmrc, .github/workflows/ci.yml, GitHub / Vercel | Partially Remediated (Local Aligned, Remote Open): Added .nvmrc (22), verified full suite under Node v22.23.1, and added npm run test:confidentiality to CI. Remote GitHub/Vercel settings and remote CI run remain unverified. | YES |
-| **F-008** | **LOW** | src/components/sections/, public/lovable-uploads/, package.json | Resolved: Removed 16 unused legacy files/assets and uninstalled 6 unused packages (@tanstack/react-query, next-themes, sonner, @radix-ui/react-toast, class-variance-authority, lovable-tagger). | No |
-| **F-009** | **LOW** | SiteLayout.tsx, Navbar.tsx, LabDetail.tsx, App.tsx, index.html | Resolved (Origin-independent): Added skip-to-content link, route focus/scroll + fragment preservation, Escape mobile-nav close, aria-current="page", aria-pressed, visible focus rings, <pre><code> in LabDetail, og:image, and per-route document.title + meta description. (canonical/sitemap.xml deferred until production origin is verified in F-007.) | No |
+| **F-001** | **CRITICAL** | Git history (.env) | Historical .env (fd150129) reachable on dev, origin/dev, main, origin/main, and refactor branches; Gmail revocation unconfirmed and git-filter-repo not installed. | YES |
+| **F-006** | **MEDIUM** | vercel.json | CSP remains Content-Security-Policy-Report-Only; preview SSO prevented automated external header/violation inspection. | YES |
+| **F-007** | **MEDIUM** | GitHub / Vercel | main and dev branch protection false; collaborators/webhooks, Vercel env vars, runtime config, canonical domain, and remote CI run remain unverified. | YES |
