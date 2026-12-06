@@ -9,6 +9,7 @@ export default function Contact() {
     <SiteLayout>
       <PageContainer>
         <SectionHeading
+          as="h1"
           eyebrow="Contact"
           title="Professional Contact"
           description="Static contact channels only—no forms, tracking, or backend services."

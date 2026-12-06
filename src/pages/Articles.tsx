@@ -22,6 +22,7 @@ export default function Articles() {
     <SiteLayout>
       <PageContainer>
         <SectionHeading
+          as="h1"
           eyebrow="Writing"
           title="Technical Articles"
           description="Technical writeups on network engineering, defensive cybersecurity, artificial intelligence, and secure software engineering."
@@ -30,6 +31,7 @@ export default function Articles() {
         <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter articles by category">
           <button
             type="button"
+            aria-pressed={category === "all"}
             onClick={() => setCategory("all")}
             className={cn(
               "rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors",
@@ -44,6 +46,7 @@ export default function Articles() {
             <button
               key={cat}
               type="button"
+              aria-pressed={category === cat}
               onClick={() => setCategory(cat)}
               className={cn(
                 "rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors",

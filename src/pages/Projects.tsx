@@ -26,6 +26,7 @@ export default function Projects() {
     <SiteLayout>
       <PageContainer>
         <SectionHeading
+          as="h1"
           eyebrow="Engineering Archive"
           title="Projects"
           description="Verified software, AI, and historical blockchain engineering projects. Unavailable demo links are omitted rather than stubbed."
@@ -36,6 +37,7 @@ export default function Projects() {
             <button
               key={f.value}
               type="button"
+              aria-pressed={filter === f.value}
               onClick={() => setFilter(f.value)}
               className={cn(
                 "rounded-lg border px-3.5 py-1.5 font-mono text-xs transition-colors",

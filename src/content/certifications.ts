@@ -42,14 +42,6 @@ export const CERTIFICATIONS: CertificationEntry[] = [
     status: "completed",
   },
   {
-    id: "ibm-ai-eng",
-    title: "IBM AI Engineering Professional Certificate",
-    issuer: "Coursera (IBM)",
-    date: "2025",
-    category: "earned-credential",
-    status: "completed",
-  },
-  {
     id: "buffalo-defi",
     title: "DeFi (Decentralized Finance) For Everyone",
     issuer: "Coursera (University at Buffalo)",

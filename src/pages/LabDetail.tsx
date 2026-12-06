@@ -9,12 +9,29 @@ import NotFound from "./NotFound";
 
 const PUBLISHED_LABS = validateAndFilterPublished(LAB_EXERCISES);
 
-function LabSection({ title, text, items }: { title: string; text?: string; items?: string[] }) {
+function LabSection({
+  title,
+  text,
+  items,
+  code = false,
+}: {
+  title: string;
+  text?: string;
+  items?: string[];
+  code?: boolean;
+}) {
   if (!text && (!items || items.length === 0)) return null;
   return (
     <section className="rounded-xl border border-[#263344] bg-[#101925] p-6">
       <h2 className="mb-3 text-lg font-semibold text-[#E2E8F0]">{title}</h2>
-      {text && <p className="text-sm leading-relaxed text-[#94A3B8]">{text}</p>}
+      {text &&
+        (code ? (
+          <pre className="overflow-x-auto rounded-lg border border-[#263344] bg-[#080D14] p-4 font-mono text-xs leading-relaxed text-[#E2E8F0]">
+            <code>{text}</code>
+          </pre>
+        ) : (
+          <p className="text-sm leading-relaxed text-[#94A3B8]">{text}</p>
+        ))}
       {items && items.length > 0 && (
         <ul className="list-disc space-y-1.5 pl-5 text-sm text-[#94A3B8]">
           {items.map((it) => <li key={it}>{it}</li>)}
@@ -64,8 +81,8 @@ export default function LabDetail() {
           <LabSection title="Laboratory Environment" text={lab.environment} />
           <LabSection title="Equipment & Software" items={lab.equipmentAndSoftware} />
           <LabSection title="Network Topology" text={lab.topologyDescription} />
-          <LabSection title="Addressing Plan" text={lab.addressingPlan} />
-          <LabSection title="Configuration Examples" text={lab.configurationExamples} />
+          <LabSection title="Addressing Plan" text={lab.addressingPlan} code />
+          <LabSection title="Configuration Examples" text={lab.configurationExamples} code />
           <LabSection title="Validation Methodology" text={lab.validationMethodology} />
           <LabSection title="Observed Results" text={lab.observedResults} />
           <LabSection title="Troubleshooting Notes" items={lab.troubleshootingNotes} />

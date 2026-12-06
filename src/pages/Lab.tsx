@@ -27,6 +27,7 @@ export default function Lab() {
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-center">
             <div>
               <SectionHeading
+                as="h1"
                 eyebrow="Infrastructure"
                 title="Network Engineering Home Lab"
                 description="Ongoing study and practical networking exercises covering routing, switching, VLAN segmentation, and defensive network architecture using sanitized, documentation-range addressing."
@@ -55,6 +56,7 @@ export default function Lab() {
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filter labs by category">
             <button
               type="button"
+              aria-pressed={category === "all"}
               onClick={() => setCategory("all")}
               className={cn(
                 "rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors",
@@ -69,6 +71,7 @@ export default function Lab() {
               <button
                 key={cat}
                 type="button"
+                aria-pressed={category === cat}
                 onClick={() => setCategory(cat)}
                 className={cn(
                   "rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors",

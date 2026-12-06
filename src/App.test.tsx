@@ -5,6 +5,9 @@ import App from "./App";
 import { validateAndFilterPublished } from "./content/publishing";
 import { RESEARCH_INITIATIVES } from "./content/research";
 import { SafeMarkdown } from "./components/common/SafeMarkdown";
+import { filterPublishedContentSource } from "../scripts/publish-filter";
+import { CERTIFICATIONS } from "./content/certifications";
+import { PROJECTS } from "./content/projects";
 
 function renderAtRoute(path: string) {
   cleanup();
@@ -111,7 +114,15 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(
       screen.getByRole("heading", { name: /Certifications & Professional Development/i })
     ).toBeInTheDocument();
+    const earned = CERTIFICATIONS.filter((c) => c.category === "earned-credential");
+    expect(earned).toHaveLength(4);
+    expect(screen.queryByText(/IBM AI Engineering Professional Certificate/i)).toBeNull();
+    expect(screen.getByText(/IBM Full Stack Software Developer Certification/i)).toBeInTheDocument();
+    expect(screen.getByText(/IBM AI Developer Certification/i)).toBeInTheDocument();
+    expect(screen.getByText(/DeFi \(Decentralized Finance\) For Everyone/i)).toBeInTheDocument();
+    expect(screen.getByText(/Web3 Solidity Developer/i)).toBeInTheDocument();
     expect(screen.getByText(/Texas Level II Security Officer Registration/i)).toBeInTheDocument();
+    expect(screen.getByText(/CompTIA Network\+ Training Course/i)).toBeInTheDocument();
     expect(screen.getByText(/Current Certification Preparation/i)).toBeInTheDocument();
     expect(screen.getByText(/Future Certification Objectives/i)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^CompTIA Network\+$/i })).toBeInTheDocument();
@@ -206,7 +217,7 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(screen.queryByRole("link", { name: "DataBad" })).toBeNull();
     expect(screen.getByRole("link", { name: "Good" })).toHaveAttribute(
       "href",
-      "https://example.com"
+      "https://example.com/"
     );
     expect(document.querySelector("script")).toBeNull();
     expect(screen.getByText("Val1")).toBeInTheDocument();
@@ -229,5 +240,125 @@ describe("Mission 2028 Portfolio Application", () => {
 
     renderAtRoute("/lab/unknown-lab-xyz");
     expect(screen.getByText("404")).toBeInTheDocument();
+  });
+
+  it("strips draft and archived entries at build time via filterPublishedContentSource", () => {
+    const sampleSource = `
+      export const ARTICLES = [
+        { id: "a1", slug: "pub", title: "Public", publicationStatus: "published" },
+        { id: "a2", slug: "dft", title: "SENTINEL_DRAFT_SECRET", publicationStatus: "draft" },
+        { id: "a3", slug: "arc", title: "SENTINEL_ARCHIVED_SECRET", publicationStatus: "archived" },
+      ];
+    `;
+    const transformed = filterPublishedContentSource(sampleSource, "/repo/src/content/articles.ts");
+    expect(transformed).not.toBeNull();
+    expect(transformed).toContain("Public");
+    expect(transformed).not.toContain("SENTINEL_DRAFT_SECRET");
+    expect(transformed).not.toContain("SENTINEL_ARCHIVED_SECRET");
+
+    expect(() =>
+      filterPublishedContentSource(
+        "const secret = { id: '1', slug: 's', title: 'S', publicationStatus: 'draft' }; export const LAB_EXERCISES = [secret];",
+        "/repo/src/content/lab.ts"
+      )
+    ).toThrow(/inline object literals/i);
+  });
+
+  it("blocks backslash protocol-relative URLs, external images, and renders h4/nested bold links/lists/escaped markdown/parens URLs/empty table cells in SafeMarkdown", () => {
+    render(
+      <SafeMarkdown
+        content={[
+          "#### Subheading Four",
+          "",
+          "[SlashBackslash](/\\evil.com) [DoubleBackslash](/\\\\evil.com) [EncodedBackslash](/%5cevil.com) [WinUNC](\\\\evil.com) [HttpCleartext](http://example.com) **[BoldLink](https://example.com)** [ParenLink](https://example.com/a(b)c)",
+          "",
+          "Escaped: \\[not-a-link\\](https://example.com)",
+          "",
+          "- Unordered one",
+          "- Unordered two",
+          "",
+          "1. Ordered one",
+          "2. Ordered two",
+          "",
+          "![ExtTracker](https://evil.example/pixel.png) ![LocalMedia](/media/portfolio_image.jpg)",
+          "",
+          "| Col1 | Col2 | Col3 |",
+          "| --- | --- | --- |",
+          "| Left | | Right |",
+        ].join("\n")}
+      />
+    );
+
+    expect(screen.getByRole("heading", { level: 4, name: "Subheading Four" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "SlashBackslash" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "DoubleBackslash" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "EncodedBackslash" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "WinUNC" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "HttpCleartext" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "not-a-link" })).toBeNull();
+    expect(screen.getByRole("link", { name: "BoldLink" })).toHaveAttribute(
+      "href",
+      "https://example.com/"
+    );
+    expect(screen.getByRole("link", { name: "ParenLink" })).toHaveAttribute(
+      "href",
+      "https://example.com/a(b)c"
+    );
+    expect(screen.getByText("Unordered one")).toBeInTheDocument();
+    expect(screen.getByText("Ordered two")).toBeInTheDocument();
+
+    expect(screen.queryByRole("img", { name: "ExtTracker" })).toBeNull();
+    expect(screen.getByRole("img", { name: "LocalMedia" })).toHaveAttribute(
+      "src",
+      "/media/portfolio_image.jpg"
+    );
+
+    const cells = screen.getAllByRole("cell");
+    expect(cells).toHaveLength(3);
+    expect(cells[0]).toHaveTextContent("Left");
+    expect(cells[1]).toHaveTextContent("");
+    expect(cells[2]).toHaveTextContent("Right");
+
+    expect(PROJECTS).toHaveLength(6);
+    expect(PROJECTS.filter((p) => p.featured)).toHaveLength(4);
+  });
+
+  it("renders exactly one h1 on every top-level page and supports skip link, aria-pressed, aria-current, and Escape mobile nav", () => {
+    for (const route of [
+      "/",
+      "/about",
+      "/projects",
+      "/research",
+      "/lab",
+      "/certifications",
+      "/articles",
+      "/contact",
+    ]) {
+      renderAtRoute(route);
+      expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+      expect(screen.getByRole("link", { name: /Skip to main content/i })).toHaveAttribute(
+        "href",
+        "#main-content"
+      );
+    }
+
+    renderAtRoute("/projects");
+    const allBtn = screen.getByRole("button", { name: /^All$/i });
+    const aiBtn = screen.getByRole("button", { name: /Defensive AI/i });
+    expect(allBtn).toHaveAttribute("aria-pressed", "true");
+    expect(aiBtn).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(aiBtn);
+    expect(allBtn).toHaveAttribute("aria-pressed", "false");
+    expect(aiBtn).toHaveAttribute("aria-pressed", "true");
+
+    renderAtRoute("/contact");
+    const contactNav = screen.getByRole("link", { name: /^Contact$/i });
+    expect(contactNav).toHaveAttribute("aria-current", "page");
+
+    const toggle = screen.getByRole("button", { name: /Open navigation menu/i });
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
 });

@@ -16,6 +16,7 @@ export default function Research() {
       <PageContainer>
         <section className="border-b border-[#263344] pb-10">
           <SectionHeading
+            as="h1"
             eyebrow="Independent Research"
             title="Defensive AI &amp; Cybersecurity Research"
             description="Investigating read-only network intelligence, behavioral anomaly detection, and policy-bounded agentic defense in authorized laboratory environments."

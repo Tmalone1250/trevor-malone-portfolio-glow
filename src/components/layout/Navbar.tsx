@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,17 @@ const NAV_ITEMS = [
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#263344] bg-[#080D14]/90 backdrop-blur">
@@ -40,7 +51,7 @@ export function Navbar() {
                 to={item.to}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "text-sm transition-colors",
+                  "rounded text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]",
                   active
                     ? "font-medium text-[#38BDF8]"
                     : "text-[#94A3B8] hover:text-[#E2E8F0]"
@@ -52,7 +63,8 @@ export function Navbar() {
           })}
           <Link
             to="/contact"
-            className="rounded-lg bg-[#38BDF8] px-3.5 py-1.5 text-sm font-medium text-[#080D14] transition-colors hover:bg-[#7DD3FC]"
+            aria-current={pathname === "/contact" ? "page" : undefined}
+            className="rounded-lg bg-[#38BDF8] px-3.5 py-1.5 text-sm font-medium text-[#080D14] transition-colors hover:bg-[#7DD3FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080D14]"
           >
             Contact
           </Link>
@@ -65,7 +77,7 @@ export function Navbar() {
           aria-expanded={open}
           aria-controls="mobile-nav"
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex items-center justify-center rounded-lg border border-[#263344] bg-[#101925] p-2 text-[#E2E8F0] md:hidden"
+          className="inline-flex items-center justify-center rounded-lg border border-[#263344] bg-[#101925] p-2 text-[#E2E8F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] md:hidden"
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -98,6 +110,7 @@ export function Navbar() {
             <Link
               to="/contact"
               onClick={() => setOpen(false)}
+              aria-current={pathname === "/contact" ? "page" : undefined}
               className="mt-2 inline-flex justify-center rounded-lg bg-[#38BDF8] px-4 py-2 text-sm font-medium text-[#080D14]"
             >
               Contact

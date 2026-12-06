@@ -13,6 +13,7 @@ export default function About() {
         {/* Biography */}
         <section className="border-b border-[#263344] pb-12">
           <SectionHeading
+            as="h1"
             eyebrow="Background"
             title="About Trevor Malone"
             description="Software developer and corporate security professional focused on network engineering, defensive artificial intelligence, and cybersecurity research."

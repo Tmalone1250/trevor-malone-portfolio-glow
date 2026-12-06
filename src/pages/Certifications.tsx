@@ -37,6 +37,7 @@ export default function Certifications() {
     <SiteLayout>
       <PageContainer>
         <SectionHeading
+          as="h1"
           eyebrow="Credentials"
           title="Certifications &amp; Professional Development"
           description="Clear separation between active registrations, earned credentials, completed training, ongoing preparation, and future objectives."
