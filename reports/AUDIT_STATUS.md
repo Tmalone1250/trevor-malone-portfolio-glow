@@ -5,13 +5,13 @@
 
 ## Current Summary
 
-- **Latest Report:** [phase_2d1_sanitization_preparation_report.md](./phase_2d1_sanitization_preparation_report.md) (2026-12-06)
+- **Latest Report:** [phase_2d1_history_sanitization_preparation.md](./phase_2d1_history_sanitization_preparation.md) (2026-12-06)
 - **Total Indexed Reports:** 4
 - **Open Findings in Latest Report:** 3 (3 release blockers)
 
 ### Latest Release Gates
 
-- **Phase 2D.2 (History Sanitization Execution — pending `git-filter-repo` & explicit authorization):** **GO (Conditional on Explicit Phase 2D.2 Authorization)**
+- **Phase 2D.2 (Isolated History Sanitization):** **GO (Conditional on installing `git-filter-repo` and explicit owner authorization)**
 - **Production Release / Merge to `main`:** **NO-GO** (blocked by `F-001`, `F-006`, `F-007`)
 
 ---
@@ -23,14 +23,14 @@
 | [phase_2a_comprehensive_release_readiness_audit.md](./phase_2a_comprehensive_release_readiness_audit.md) | Phase 2A Comprehensive Release Readiness Audit | 2026-12-06 | 9 | `6170f9e318fd` |
 | [phase_2b_corrective_remediation_report.md](./phase_2b_corrective_remediation_report.md) | Phase 2B Corrective Remediation Report | 2026-12-06 | 9 | `0ec94e689f6b` |
 | [phase_2c_repository_deployment_preflight.md](./phase_2c_repository_deployment_preflight.md) | Phase 2C Repository Security & Deployment Preflight | 2026-12-06 | 3 | `6dec64bf46c8` |
-| [phase_2d1_sanitization_preparation_report.md](./phase_2d1_sanitization_preparation_report.md) | Phase 2D.1 Historical Credential Sanitization Preparation & Safeguard Verification | 2026-12-06 | 3 | `447e955344bc` |
+| [phase_2d1_history_sanitization_preparation.md](./phase_2d1_history_sanitization_preparation.md) | Phase 2D.1 Historical Sanitization Preparation Report | 2026-12-06 | 3 | `30561a79933a` |
 
 ---
 
-## Active Findings Backlog (phase_2d1_sanitization_preparation_report.md)
+## Active Findings Backlog (phase_2d1_history_sanitization_preparation.md)
 
 | ID | Severity | Component | Summary | Blocker? |
 | :--- | :--- | :--- | :--- | :--- |
-| **F-001** | **CRITICAL** | Git history (.env) | Historical blob d8852911 remains reachable across all branches. Gmail revocation is OWNER-CONFIRMED (2026-12-06); git-filter-repo installation and Phase 2D.2 execution authorization remain pending. | YES |
-| **F-006** | **MEDIUM** | vercel.json | CSP remains Content-Security-Policy-Report-Only; preview validation required before enforcement. | YES |
+| **F-001** | **CRITICAL** | Git history (.env) | Historical .env (d8852911) reachable across all branches. Gmail revocation OWNER-CONFIRMED (2026-12-06); awaiting sudo apt-get install git-filter-repo, Vercel pause confirmation, and Phase 2D.2 execution authorization. | YES |
+| **F-006** | **MEDIUM** | vercel.json | CSP remains Content-Security-Policy-Report-Only; preview validation deferred to Phase 2E. | YES |
 | **F-007** | **MEDIUM** | GitHub / Vercel | main branch protection false; remote CI run, Vercel env vars, runtime config, and canonical production domain remain unverified. | YES |
