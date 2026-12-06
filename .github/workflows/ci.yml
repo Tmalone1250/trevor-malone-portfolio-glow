@@ -40,6 +40,9 @@ jobs:
       - name: Production build
         run: npm run build
 
+      - name: Audit documentation sync check
+        run: npm run audit:check
+
       - name: Dependency vulnerability gate (high/critical)
         run: npm audit --audit-level=high
 

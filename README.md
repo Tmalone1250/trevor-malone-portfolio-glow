@@ -29,6 +29,14 @@ The contact section contains static links only (email via `mailto:`, LinkedIn, G
 ## Environment and credentials
 The application requires **no environment variables or secrets**. Never commit `.env*` files, keys, or tokens; `.gitignore` blocks common credential files. If a secret is ever needed, store it in the hosting provider's environment settings, not in the repository.
 
+## Audit documentation & synchronization
+Release readiness and security audits are governed by [docs/AUDIT_WORKFLOW.md](docs/AUDIT_WORKFLOW.md) and indexed in [reports/AUDIT_STATUS.md](reports/AUDIT_STATUS.md).
+
+```sh
+npm run audit:sync   # regenerate reports/AUDIT_STATUS.md from phase reports
+npm run audit:check  # verify report metadata, OPSEC rules, and sync status (enforced in CI)
+```
+
 ## Known security limitations
 - A historical Gmail credential remains in Git history (the repository is public). It was removed from the current tree only; treat it as compromised and keep it revoked. History has not been rewritten.
 - No Content Security Policy or security headers are configured yet.

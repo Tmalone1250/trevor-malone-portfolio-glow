@@ -10,7 +10,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "audit:sync": "node scripts/sync-audit-docs.mjs --write",
+    "audit:check": "node scripts/sync-audit-docs.mjs --check"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.1.0",
