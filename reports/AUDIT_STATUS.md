@@ -5,14 +5,14 @@
 
 ## Current Summary
 
-- **Latest Report:** [phase_2a_comprehensive_release_readiness_audit.md](./phase_2a_comprehensive_release_readiness_audit.md) (2026-12-06)
-- **Total Indexed Reports:** 1
-- **Open Findings in Latest Report:** 9 (5 release blockers)
+- **Latest Report:** [phase_2b_corrective_remediation_report.md](./phase_2b_corrective_remediation_report.md) (2026-12-06)
+- **Total Indexed Reports:** 2
+- **Open Findings in Latest Report:** 9 (3 release blockers)
 
 ### Latest Release Gates
 
-- **Phase 2B (Remediation & History Sanitization):** **GO**
-- **Production Release / Merge to `main`:** **NO-GO** (blocked by `F-001`, `F-002`, `F-003`, `F-006`, `F-007`)
+- **Phase 2C (Remote Preflight, CSP Preview Validation & Sanitization Planning):** **GO**
+- **Production Release / Merge to `main`:** **NO-GO** (blocked by `F-001`, `F-006`, `F-007`)
 
 ---
 
@@ -21,19 +21,20 @@
 | Report File | Title | Audit Date | Findings | Content Digest |
 | :--- | :--- | :--- | :--- | :--- |
 | [phase_2a_comprehensive_release_readiness_audit.md](./phase_2a_comprehensive_release_readiness_audit.md) | Phase 2A Comprehensive Release Readiness Audit | 2026-12-06 | 9 | `6170f9e318fd` |
+| [phase_2b_corrective_remediation_report.md](./phase_2b_corrective_remediation_report.md) | Phase 2B Corrective Remediation Report | 2026-12-06 | 9 | `0ec94e689f6b` |
 
 ---
 
-## Active Findings Backlog (phase_2a_comprehensive_release_readiness_audit.md)
+## Active Findings Backlog (phase_2b_corrective_remediation_report.md)
 
 | ID | Severity | Component | Summary | Blocker? |
 | :--- | :--- | :--- | :--- | :--- |
-| **F-001** | **CRITICAL** | Git history (.env, server.js) | Historical .env remains in Git history across all branches. Confirm credential revocation + run git filter-repo. | YES |
-| **F-002** | **HIGH** | [publishing.ts](../src/content/publishing.ts) | Runtime-only filter bundles draft/archived entries into dist/assets/*.js. Implement build-time exclusion or store drafts outside src/. | YES |
-| **F-003** | **HIGH** | [SafeMarkdown.tsx](../src/components/common/SafeMarkdown.tsx#L3-L19) | isSafeUrl() permits /\evil.com backslash protocol-relative URLs. Reject \ in relative paths and tighten http:/external images. | YES |
-| **F-004** | **MEDIUM** | Repo baseline (02888b4) | Prior audit report was committed inside reports/ on the feature branch. Decide whether to remove or relocate out of main merge. | No |
-| **F-005** | **MEDIUM** | [SectionHeading.tsx](../src/components/common/SectionHeading.tsx#L18) | 7 top-level pages lack <h1>. Add as?: "h1" \| "h2" prop and render <h1> on page headings. | No (Recommended) |
-| **F-006** | **MEDIUM** | [vercel.json](../vercel.json#L33-L35) | CSP is Report-Only and img-src includes unused Unsplash/ImageKit domains. Prune img-src and enforce Content-Security-Policy. | YES |
-| **F-007** | **MEDIUM** | GitHub / Vercel | Remote repo visibility, branch protection, Node 22 CI run, and Vercel project linkage are UNVERIFIED. | YES |
-| **F-008** | **LOW** | Legacy code & assets | Remove unused src/components/sections/, hero-section-1.tsx, public/lovable-uploads/, unused package.json deps, and lovable-tagger. | No |
-| **F-009** | **LOW** | A11y & SEO | Add skip-to-content link, aria-pressed on filters, aria-current on Contact nav, og:image/canonical/sitemap.xml, and <pre><code> in LabDetail. | No |
+| **F-001** | **CRITICAL** | Git history (.env, server.js) | Open (Owner-Gated): Historical .env remains in Git history across branches. No history rewrite or credential restoration performed; awaiting explicit owner confirmation of Gmail App Password revocation and sanitization authorization. | YES |
+| **F-002** | **HIGH** | scripts/publish-filter.ts, vite.config.ts, scripts/test-bundle-confidentiality.mjs | Resolved: Replaced runtime-only filtering with AST-based publishFilterPlugin() (apply: "build") stripping draft/archived entries from RESEARCH_PUBLICATIONS, ARTICLES, and LAB_EXERCISES before bundling, plus CI confidentiality gate. | No |
+| **F-003** | **HIGH** | src/components/common/SafeMarkdown.tsx, src/lib/urlValidation.ts | Resolved: Migrated to react-markdown@^10.1.0 + remark-gfm@^4.0.1 (no rehype-raw/MDX) with centralized validateSafeLinkUrl / validateSafeImageUrl blocking /\, \\, //, control chars, encoded backslashes, http:, and external images. | No |
+| **F-004** | **MEDIUM** | reports/, docs/AUDIT_WORKFLOW.md | Resolved: Reconciled Phase 1F (00eafa0) and documentation commits (02888b4, ff9a8a9) into baseline and preserved audit workflow. | No |
+| **F-005** | **MEDIUM** | src/components/common/SectionHeading.tsx, 7 top-level pages | Resolved: Added as?: "h1" \| "h2" prop and set as="h1" on /about, /projects, /research, /lab, /certifications, /articles, and /contact (verified h1Count === 1 across all 11 routes). | No |
+| **F-006** | **MEDIUM** | vercel.json | Partially Remediated (Report-Only Retained): Pruned unused images.unsplash.com and ik.imagekit.io from img-src; retained Content-Security-Policy-Report-Only pending preview validation before switching to enforcing mode. | YES |
+| **F-007** | **MEDIUM** | .nvmrc, .github/workflows/ci.yml, GitHub / Vercel | Partially Remediated (Local Aligned, Remote Open): Added .nvmrc (22), verified full suite under Node v22.23.1, and added npm run test:confidentiality to CI. Remote GitHub/Vercel settings and remote CI run remain unverified. | YES |
+| **F-008** | **LOW** | src/components/sections/, public/lovable-uploads/, package.json | Resolved: Removed 16 unused legacy files/assets and uninstalled 6 unused packages (@tanstack/react-query, next-themes, sonner, @radix-ui/react-toast, class-variance-authority, lovable-tagger). | No |
+| **F-009** | **LOW** | SiteLayout.tsx, Navbar.tsx, LabDetail.tsx, App.tsx, index.html | Resolved (Origin-independent): Added skip-to-content link, route focus/scroll + fragment preservation, Escape mobile-nav close, aria-current="page", aria-pressed, visible focus rings, <pre><code> in LabDetail, og:image, and per-route document.title + meta description. (canonical/sitemap.xml deferred until production origin is verified in F-007.) | No |
