@@ -11,7 +11,7 @@
 
 ### Latest Release Gates
 
-- **Phase 2D (History Sanitization Preparation — pending owner confirmation & `git-filter-repo`):** **GO (Conditional on Owner Authorization)**
+- **Phase 2D (History Sanitization — credential revocation OWNER-CONFIRMED; awaiting explicit Phase 2D execution authorization & `git-filter-repo`):** **GO (Conditional on Explicit Phase 2D Authorization)**
 - **Production Release / Merge to `main`:** **NO-GO** (blocked by `F-001`, `F-006`, `F-007`)
 
 ---
@@ -22,7 +22,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | [phase_2a_comprehensive_release_readiness_audit.md](./phase_2a_comprehensive_release_readiness_audit.md) | Phase 2A Comprehensive Release Readiness Audit | 2026-12-06 | 9 | `6170f9e318fd` |
 | [phase_2b_corrective_remediation_report.md](./phase_2b_corrective_remediation_report.md) | Phase 2B Corrective Remediation Report | 2026-12-06 | 9 | `0ec94e689f6b` |
-| [phase_2c_repository_deployment_preflight.md](./phase_2c_repository_deployment_preflight.md) | Phase 2C Repository Security & Deployment Preflight | 2026-12-06 | 3 | `7f4ceb51c9b5` |
+| [phase_2c_repository_deployment_preflight.md](./phase_2c_repository_deployment_preflight.md) | Phase 2C Repository Security & Deployment Preflight | 2026-12-06 | 3 | `6dec64bf46c8` |
 
 ---
 
@@ -30,6 +30,6 @@
 
 | ID | Severity | Component | Summary | Blocker? |
 | :--- | :--- | :--- | :--- | :--- |
-| **F-001** | **CRITICAL** | Git history (.env) | Historical .env (fd150129) reachable on dev, origin/dev, main, origin/main, and refactor branches; Gmail revocation unconfirmed and git-filter-repo not installed. | YES |
+| **F-001** | **CRITICAL** | Git history (.env) | Historical .env (fd150129) remains reachable on dev, origin/dev, main, origin/main, and refactor branches. Gmail App Password revocation is OWNER-CONFIRMED (2026-12-06, not independently verified); git-filter-repo not installed and Phase 2D authorization pending. | YES |
 | **F-006** | **MEDIUM** | vercel.json | CSP remains Content-Security-Policy-Report-Only; preview SSO prevented automated external header/violation inspection. | YES |
 | **F-007** | **MEDIUM** | GitHub / Vercel | main and dev branch protection false; collaborators/webhooks, Vercel env vars, runtime config, canonical domain, and remote CI run remain unverified. | YES |

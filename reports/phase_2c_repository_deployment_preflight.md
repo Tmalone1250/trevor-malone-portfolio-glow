@@ -80,13 +80,17 @@ Redacted inspection (`git log --all --full-history --stat` and `git branch -a --
 - **Affected Historical Paths:** `.env` (3 lines) and `server.js` (43 lines). No other `.env*`, `.pem`, `.key`, `id_rsa`, `id_ed25519`, or `credentials` paths exist in Git history.
 - **Affected Commits:** Added in `fd15012971c96c76d24f14a4bb23cc2703b73686` (`2025-07-08`), deleted from tree in `93724c12e407642edd0163ee44684ed892a01757` (`2026-12-05`).
 - **Reachable References:** `dev`, `origin/dev`, `main`, `origin/main`, `refactor/mission-2028-portfolio`, `refactor/mission-2028-security-foundation`. Tags: none (`[]`). Forks: `0`.
-- **Credential Revocation Status:** **UNCONFIRMED** (owner confirmation of Gmail App Password revocation/rotation required).
+- **Credential Revocation Status:** **OWNER-CONFIRMED** (not independently verified). On **2026-12-06**, the repository owner explicitly confirmed: *"I confirm that I explicitly revoked the exposed Gmail App Password."*
+- **Historical Git Exposure Status:** **OPEN / UNRESOLVED** — `.env` remains reachable in public Git history; `F-001` cannot be closed solely on credential revocation.
 
 ---
 
 ## 6. Updated Phase 2D History Sanitization Execution Plan
 
-1. **Tooling & Prerequisites:** Install `git-filter-repo` (currently absent locally) and obtain explicit owner confirmation of Gmail App Password revocation + rewrite authorization.
+1. **Tooling & Prerequisites:**
+   - **Gmail App Password Revocation:** **OWNER-CONFIRMED** (2026-12-06; not independently verified).
+   - **Phase 2D Sanitization Authorization:** **PENDING** (separate explicit authorization required).
+   - **Tooling:** Install `git-filter-repo` (currently absent locally).
 2. **Encrypted Offline Backup:** Create a full `git clone --mirror` backup stored in encrypted offline storage with restricted owner-only permissions; never push or publish recovery bundles.
 3. **Isolated Sanitization:** Run `git filter-repo --invert-paths --path .env` in an isolated temporary mirror clone (preserving `server.js` deletion or optionally pruning only `.env` while keeping Phase 2B implementation `6cba9f2` and reports intact).
 4. **Verification Before Push:**
@@ -116,7 +120,7 @@ Redacted inspection (`git log --all --full-history --stat` and `git branch -a --
 
 | ID | Severity | Component | Summary | Blocker? |
 | :--- | :--- | :--- | :--- | :--- |
-| **F-001** | **CRITICAL** | Git history (`.env`) | Historical `.env` (`fd150129`) reachable on `dev`, `origin/dev`, `main`, `origin/main`, and refactor branches; Gmail revocation unconfirmed and `git-filter-repo` not installed. | **YES** |
+| **F-001** | **CRITICAL** | Git history (`.env`) | Historical `.env` (`fd150129`) remains reachable on `dev`, `origin/dev`, `main`, `origin/main`, and refactor branches. Gmail App Password revocation is **OWNER-CONFIRMED** (2026-12-06, not independently verified); `git-filter-repo` not installed and Phase 2D authorization pending. | **YES** |
 | **F-006** | **MEDIUM** | `vercel.json` | CSP remains `Content-Security-Policy-Report-Only`; preview SSO prevented automated external header/violation inspection. | **YES** |
 | **F-007** | **MEDIUM** | GitHub / Vercel | `main` and `dev` branch protection `false`; collaborators/webhooks, Vercel env vars, runtime config, canonical domain, and remote CI run remain unverified. | **YES** |
 
@@ -124,11 +128,12 @@ Redacted inspection (`git log --all --full-history --stat` and `git branch -a --
 
 ## 9. Required Owner Actions & Final GO / NO-GO Assessments
 
-1. **Revoke & Confirm Gmail Credential (`F-001`):** Confirm the Gmail App Password in `.env` (`fd150129`) is revoked/rotated and authorize Phase 2D history sanitization.
-2. **Verify Vercel Settings & Preview (`F-006`, `F-007`):** Confirm canonical production domain, Node 22 runtime, zero legacy env vars, and validate `Content-Security-Policy-Report-Only` on Vercel Preview.
-3. **Configure GitHub Protection (`F-007`):** Enable `main` branch protection and required CI status checks after Phase 2D history sanitization.
+1. **Gmail Credential Revocation (`F-001`):** **OWNER-CONFIRMED** on 2026-12-06 (not independently verified). Historical Git exposure remains open until Phase 2D sanitization completes.
+2. **Authorize Phase 2D History Sanitization (`F-001`):** Explicitly authorize installing `git-filter-repo`, creating an encrypted offline mirror backup, rewriting Git history across affected branches, and force-pushing with `--force-with-lease`.
+3. **Verify Vercel Settings & Preview (`F-006`, `F-007`):** Confirm canonical production domain, Node 22 runtime, zero legacy env vars, and validate `Content-Security-Policy-Report-Only` on Vercel Preview.
+4. **Configure GitHub Protection (`F-007`):** Enable `main` branch protection and required CI status checks after Phase 2D history sanitization.
 
 ### Final GO / NO-GO Assessments
 
-- **Phase 2D (History Sanitization Preparation — pending owner confirmation & `git-filter-repo`):** **GO (Conditional on Owner Authorization)**
+- **Phase 2D (History Sanitization — credential revocation OWNER-CONFIRMED; awaiting explicit Phase 2D execution authorization & `git-filter-repo`):** **GO (Conditional on Explicit Phase 2D Authorization)**
 - **Production Release / Merge to `main`:** **NO-GO** (blocked by `F-001`, `F-006`, `F-007`)
