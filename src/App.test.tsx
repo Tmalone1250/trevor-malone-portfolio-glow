@@ -223,7 +223,7 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(screen.getByText("Val1")).toBeInTheDocument();
   });
 
-  it("renders /lab with 6 categories, honest empty state, and 404 for unknown lab slugs", () => {
+  it("renders /lab with 6 categories, LAB-002, and /lab/:slug detail page", () => {
     renderAtRoute("/lab");
     expect(screen.getByRole("heading", { name: /Network Engineering Home Lab/i })).toBeInTheDocument();
     for (const cat of [
@@ -236,7 +236,19 @@ describe("Mission 2028 Portfolio Application", () => {
     ]) {
       expect(screen.getByRole("button", { name: cat })).toBeInTheDocument();
     }
-    expect(screen.getByText(/No Published Lab Exercises Yet/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /VLAN Segmentation & Inter-VLAN Routing/i })).toBeInTheDocument();
+
+    renderAtRoute("/lab/vlan-segmentation-inter-vlan-routing");
+    expect(
+      screen.getByRole("heading", { name: /VLAN Segmentation & Inter-VLAN Routing/i })
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/CORE-SW/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/192\.168\.10\.0\/24/i)).toBeInTheDocument();
+    expect(screen.getByText(/Missing VLAN database entries on CORE-SW/i)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /LAB-002/i })).toHaveAttribute(
+      "src",
+      "/media/lab-002-topology.png"
+    );
 
     renderAtRoute("/lab/unknown-lab-xyz");
     expect(screen.getByText("404")).toBeInTheDocument();
