@@ -47,6 +47,75 @@ function assert(condition, message) {
   }
 }
 
+function injectArrayFixtures(source, exportName, fixturesLiteral, sentinelId) {
+  const declRegex = new RegExp(`(export\\s+const\\s+${exportName}\\s*:[^=]+=\\s*\\[)`);
+  const match = declRegex.exec(source);
+  assert(match !== null, `Could not locate declaration for ${exportName}`);
+
+  const openBracketIdx = match.index + match[0].length - 1;
+  let depth = 0;
+  let closeBracketIdx = -1;
+  let inSingle = false;
+  let inDouble = false;
+  let inTemplate = false;
+  let escaped = false;
+
+  for (let i = openBracketIdx; i < source.length; i++) {
+    const ch = source[i];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (ch === "\\") {
+      escaped = true;
+      continue;
+    }
+    if (inSingle) {
+      if (ch === "'") inSingle = false;
+      continue;
+    }
+    if (inDouble) {
+      if (ch === '"') inDouble = false;
+      continue;
+    }
+    if (inTemplate) {
+      if (ch === "`") inTemplate = false;
+      continue;
+    }
+    if (ch === "'") {
+      inSingle = true;
+    } else if (ch === '"') {
+      inDouble = true;
+    } else if (ch === "`") {
+      inTemplate = true;
+    } else if (ch === "[") {
+      depth++;
+    } else if (ch === "]") {
+      depth--;
+      if (depth === 0) {
+        closeBracketIdx = i;
+        break;
+      }
+    }
+  }
+
+  assert(closeBracketIdx !== -1, `Could not find closing bracket for ${exportName}`);
+  const inner = source.slice(openBracketIdx + 1, closeBracketIdx).trim();
+  const separator = inner.length === 0 ? "\n" : inner.endsWith(",") ? "\n" : ",\n";
+  const updated =
+    source.slice(0, closeBracketIdx) +
+    separator +
+    fixturesLiteral +
+    "\n" +
+    source.slice(closeBracketIdx);
+
+  assert(
+    updated !== source && updated.includes(sentinelId),
+    `Fixture injection failed for ${exportName}`
+  );
+  return updated;
+}
+
 function main() {
   const tempDir = mkdtempSync(path.join(os.tmpdir(), "mission-2028-confidentiality-"));
   try {
@@ -76,10 +145,10 @@ function main() {
     const researchOrig = readFileSync(researchPath, "utf8");
     writeFileSync(
       researchPath,
-      researchOrig.replace(
-        "export const RESEARCH_PUBLICATIONS: ResearchPublication[] = [];",
-        `export const RESEARCH_PUBLICATIONS: ResearchPublication[] = [
-  {
+      injectArrayFixtures(
+        researchOrig,
+        "RESEARCH_PUBLICATIONS",
+        `  {
     id: "pub-ctrl",
     slug: "pub-ctrl",
     title: "SENTINEL_RESEARCH_PUBLISHED_CTRL",
@@ -109,18 +178,18 @@ function main() {
     author: "Trevor Malone",
     relatedInitiativeIds: ["R-001"],
     bodyMarkdown: "Archived body",
-  },
-];`
+  }`,
+        "SENTINEL_RESEARCH_PUBLISHED_CTRL"
       ),
       "utf8"
     );
 
     const articlesPath = path.join(tempDir, "src/content/articles.ts");
     const articlesOrig = readFileSync(articlesPath, "utf8");
-    const articlesWithSentinels = articlesOrig.replace(
-      "export const ARTICLES: ArticleEntry[] = [];",
-      `export const ARTICLES: ArticleEntry[] = [
-  {
+    const articlesWithSentinels = injectArrayFixtures(
+        articlesOrig,
+        "ARTICLES",
+        `  {
     id: "art-ctrl",
     slug: "art-ctrl",
     title: "SENTINEL_ARTICLE_PUBLISHED_CTRL",
@@ -153,19 +222,19 @@ function main() {
     tags: ["test"],
     publicationStatus: "archived",
     bodyMarkdown: "Archived article body",
-  },
-];`
-    );
+  }`,
+        "SENTINEL_ARTICLE_PUBLISHED_CTRL"
+      );
     writeFileSync(articlesPath, articlesWithSentinels, "utf8");
 
     const labPath = path.join(tempDir, "src/content/lab.ts");
     const labOrig = readFileSync(labPath, "utf8");
     writeFileSync(
       labPath,
-      labOrig.replace(
-        "export const LAB_EXERCISES: LabExercise[] = [];",
-        `export const LAB_EXERCISES: LabExercise[] = [
-  {
+      injectArrayFixtures(
+        labOrig,
+        "LAB_EXERCISES",
+        `  {
     id: "lab-ctrl",
     slug: "lab-ctrl",
     title: "SENTINEL_LAB_PUBLISHED_CTRL",
@@ -195,8 +264,8 @@ function main() {
     difficulty: "Foundational",
     completionStatus: "completed",
     publicationStatus: "archived",
-  },
-];`
+  }`,
+        "SENTINEL_LAB_PUBLISHED_CTRL"
       ),
       "utf8"
     );
