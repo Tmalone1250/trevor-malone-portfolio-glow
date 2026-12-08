@@ -1,45 +1,205 @@
-# Trevor Malone Portfolio
+# Trevor Malone | Network Engineering & Cybersecurity
 
-Personal portfolio website for Trevor Malone, Software and AI Engineer. It showcases professional background, featured projects, certifications, and professional contact links.
+[![Portfolio](https://img.shields.io/badge/Portfolio-trevormalone.dev-0891b2)](https://trevormalone.dev)
+[![CI](https://github.com/Tmalone1250/trevor-malone-portfolio-glow/actions/workflows/ci.yml/badge.svg)](https://github.com/Tmalone1250/trevor-malone-portfolio-glow/actions)
+![Focus](https://img.shields.io/badge/Focus-Network%20Defense-blue)
+![Mission](https://img.shields.io/badge/Mission-2028-6366f1)
 
-## Tech stack
-Vite, React 18, TypeScript, Tailwind CSS, shadcn/ui, React Router. The site is a static single-page app with no backend.
+## Overview
 
-## Package manager
-**npm** is canonical (`package-lock.json`). Do not use bun/yarn/pnpm or commit other lockfiles.
+This repository contains my professional portfolio and serves as a living record of my development in network engineering, cybersecurity, infrastructure security, and artificial intelligence.
 
-## Development
-```sh
-npm ci          # clean, reproducible install from the lockfile
-npm run dev     # dev server on http://localhost:8080
-npm run lint
+With a background in software development, AI engineering, corporate security operations, and IT asset management, I am building toward a career focused on securing networks, defending critical infrastructure, and developing intelligent defensive security systems.
+
+**Live portfolio:** [trevormalone.dev](https://trevormalone.dev)
+
+## Mission 2028
+
+Mission 2028 is my long-term professional development initiative focused on building technical expertise, practical experience, and research capabilities across networking and cybersecurity.
+
+Core objectives include:
+
+- Develop practical expertise in network engineering and network operations.
+- Earn industry-recognized networking, cybersecurity, and cloud certifications.
+- Design and evaluate AI-assisted network defense systems.
+- Build and document reproducible home lab environments.
+- Publish technical research, engineering case studies, and educational resources.
+- Establish a foundation for future government contracting and critical infrastructure security work.
+
+## Areas of Focus
+
+| Domain | Focus |
+|---|---|
+| Network Engineering | TCP/IP, VLANs, routing, switching, network troubleshooting |
+| Network Operations | Infrastructure monitoring, incident identification, service availability |
+| Cybersecurity | Network defense, security controls, vulnerability management |
+| Artificial Intelligence | Defensive AI agents, security automation, telemetry analysis |
+| Cloud Infrastructure | Cloud networking, infrastructure security, secure deployment |
+| DevSecOps | CI/CD, dependency security, automated validation, secret management |
+
+## Network Engineering Home Labs
+
+Practical networking exercises are documented through structured case studies, including network topology, configuration methodology, troubleshooting, validation results, and security considerations.
+
+| Lab | Description | Status |
+|---|---|---|
+| LAB-002 | VLAN Segmentation & Inter-VLAN Routing | Completed |
+
+LAB-002 demonstrates:
+
+- Departmental VLAN segmentation
+- IEEE 802.1Q trunking
+- Native VLAN configuration
+- Switch Virtual Interfaces (SVIs)
+- Layer 3 inter-VLAN routing
+- Connectivity verification
+- Network troubleshooting
+
+All exercises are conducted within authorized, controlled lab environments.
+
+**Lab repository:** [Network+ Engineering Labs](https://github.com/Tmalone1250/network_plus)
+
+## Research & Development
+
+My research direction focuses on applying artificial intelligence and software engineering to defensive cybersecurity challenges.
+
+Areas of interest include:
+
+- AI-assisted network monitoring
+- Network anomaly detection
+- Intelligent security event correlation
+- Automated defensive response
+- Security telemetry analysis
+- Infrastructure resilience
+
+Research initiatives are exploratory unless explicitly identified as implemented and validated.
+
+## Professional Development
+
+Current certification focus:
+
+- CompTIA Network+ (N10-009) — In progress
+
+Long-term development areas:
+
+- CompTIA Security+
+- Cloud infrastructure and security certifications
+- Advanced networking and defensive security technologies
+
+My existing software and AI development experience provides a complementary foundation for security automation, engineering, and technical research.
+
+## Portfolio Architecture
+
+The portfolio is a static single-page application designed around maintainability, security, and controlled content publication.
+
+### Technology Stack
+
+- React 18
+- TypeScript
+- Vite
+- Tailwind CSS
+- shadcn/ui
+- React Router
+- GitHub Actions
+- Vercel
+
+### Security & Engineering Practices
+
+- Least-privilege CI workflow permissions
+- Commit-pinned GitHub Actions dependencies
+- Automated TypeScript and ESLint validation
+- Automated application regression tests
+- Production bundle confidentiality testing
+- Dependency vulnerability auditing
+- Current-state secret scanning
+- Security audit documentation
+- No application backend or runtime credentials
+
+The production bundle confidentiality tests verify that synthetic draft and archived content is excluded from generated website assets.
+
+These controls reduce risk but do not constitute a guarantee of complete application security.
+
+## Local Development
+
+Node.js 22 and npm are used for development.
+
+```bash
+npm ci
+npm run dev
+```
+
+npm is the canonical package manager. The committed package-lock.json must be preserved.
+
+### Validation
+
+```bash
 npx tsc -p tsconfig.app.json --noEmit
+npm run lint
+npm test
+npm run test:confidentiality
+npm run build
+npm run audit:check
+npm audit --audit-level=high
 ```
 
-## Production build
-```sh
-npm run build   # outputs dist/
-npm run preview # serve the build locally
-```
-`vercel.json` rewrites all routes to `index.html` for client-side routing.
+### Production Build
 
-## Contact architecture
-The contact section contains static links only (email via `mailto:`, LinkedIn, GitHub). There is no form submission, server, API, database, or authentication system. The former Express/Gmail contact backend was retired.
-
-## Environment and credentials
-The application requires **no environment variables or secrets**. Never commit `.env*` files, keys, or tokens; `.gitignore` blocks common credential files. If a secret is ever needed, store it in the hosting provider's environment settings, not in the repository.
-
-## Audit documentation & synchronization
-Release readiness and security audits are governed by [docs/AUDIT_WORKFLOW.md](docs/AUDIT_WORKFLOW.md) and indexed in [reports/AUDIT_STATUS.md](reports/AUDIT_STATUS.md).
-
-```sh
-npm run audit:sync   # regenerate reports/AUDIT_STATUS.md from phase reports
-npm run audit:check  # verify report metadata, OPSEC rules, and sync status (enforced in CI)
+```bash
+npm run build
+npm run preview
 ```
 
-## Known security limitations
-- A historical Gmail credential remains in Git history (the repository is public). It was removed from the current tree only; treat it as compromised and keep it revoked. History has not been rewritten.
-- No Content Security Policy or security headers are configured yet.
-- `npm audit` currently reports known vulnerabilities in dependencies (see the Phase 0C report); remediation is planned.
-- Lint currently reports pre-existing errors in a few files; no CI is configured yet.
-- Some images are loaded from third-party hosts (GitHub, Unsplash, ImageKit).
+Production assets are generated in `dist/`.
+
+Vercel provides static hosting and client-side route handling.
+
+## Development Workflow
+
+The repository follows a staged development and release workflow:
+
+```text
+Feature branch
+    |
+    v
+Development branch (dev)
+    |
+    v
+Release pull request
+    |
+    v
+Automated CI and security validation
+    |
+    v
+Production branch (main)
+    |
+    v
+Vercel deployment
+```
+
+## Security & Audit Documentation
+
+Security reviews and release readiness documentation are maintained through:
+
+- [Audit Workflow](docs/AUDIT_WORKFLOW.md)
+- [Audit Status](reports/AUDIT_STATUS.md)
+
+```bash
+npm run audit:sync
+npm run audit:check
+```
+
+Never commit credentials, API keys, private keys, tokens, or sensitive environment files.
+
+The application does not require runtime secrets or environment variables.
+
+## Connect
+
+- **Portfolio:** [trevormalone.dev](https://trevormalone.dev)
+- **LinkedIn:** [Trevor Malone](https://www.linkedin.com/in/trevor-malone-dev)
+- **GitHub:** [Tmalone1250](https://github.com/Tmalone1250)
+
+---
+
+*Building practical expertise in network engineering, defensive cybersecurity, and intelligent security systems.*
+
+**Mission 2028 — Continuous Learning. Applied Engineering. Defensive Innovation.**
