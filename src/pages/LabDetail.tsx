@@ -56,6 +56,21 @@ export default function LabDetail() {
               {lab.difficulty}
             </span>
             <StatusBadge status={lab.completionStatus === "completed" ? "completed" : "ongoing-study"} />
+            {lab.completionStatus === "in-progress" && (
+              <span className="rounded-md border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 font-mono text-xs text-amber-300">
+                In Development
+              </span>
+            )}
+            {lab.version && (
+              <span className="rounded-md border border-[#263344] bg-[#080D14] px-2.5 py-0.5 font-mono text-xs text-[#E2E8F0]">
+                {lab.version}
+              </span>
+            )}
+            {lab.initiative && (
+              <span className="rounded-md border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-2.5 py-0.5 font-mono text-xs text-[#38BDF8]">
+                {lab.initiative}
+              </span>
+            )}
             {lab.completedAt && (
               <span className="font-mono text-xs text-[#94A3B8]">
                 Completed: {lab.completedAt}
@@ -233,6 +248,100 @@ export default function LabDetail() {
           <LabSection title="Security Considerations" items={lab.securityConsiderations} />
           <LabSection title="Technical Lessons Learned" items={lab.lessonsLearned} />
 
+
+          {/* Baseline Metrics */}
+          {lab.baselineMetrics && lab.baselineMetrics.length > 0 && (
+            <section className="rounded-xl border border-[#263344] bg-[#101925] p-6">
+              <h2 className="mb-3 text-lg font-semibold text-[#E2E8F0]">Current Implementation Status</h2>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {lab.baselineMetrics.map((m) => (
+                  <div key={m.label} className="rounded-lg border border-[#263344] bg-[#080D14] p-3">
+                    <div className="font-mono text-lg font-bold text-[#38BDF8]">{m.value}</div>
+                    <div className="mt-1 text-xs text-[#94A3B8]">{m.label}</div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Physical Campus Topology */}
+          {lab.physicalTopologyImage && (
+            <section className="rounded-xl border border-[#263344] bg-[#101925] p-6">
+              <h2 className="mb-3 text-lg font-semibold text-[#E2E8F0]">Physical Campus Topology</h2>
+              <figure className="overflow-hidden rounded-lg border border-[#263344] bg-[#080D14] p-3">
+                <img
+                  src={lab.physicalTopologyImage}
+                  alt={`${lab.id} ${lab.title} physical campus topology diagram`}
+                  className="h-auto w-full rounded"
+                />
+                {lab.physicalTopologyCaption && (
+                  <figcaption className="mt-2 font-mono text-xs text-[#94A3B8]">
+                    {lab.physicalTopologyCaption}
+                  </figcaption>
+                )}
+              </figure>
+            </section>
+          )}
+
+          {/* Technical Audit Findings */}
+          {lab.auditFindings && lab.auditFindings.length > 0 && (
+            <section className="rounded-xl border border-[#263344] bg-[#101925] p-6">
+              <h2 className="mb-2 text-lg font-semibold text-[#E2E8F0]">Technical Audit Findings</h2>
+              <p className="mb-4 text-xs text-[#94A3B8]">
+                Twelve documented baseline findings (functional remediation has not yet been performed).
+              </p>
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse border border-[#263344] text-left text-xs">
+                  <thead>
+                    <tr className="bg-[#080D14]">
+                      <th className="border border-[#263344] px-3 py-2 font-semibold text-[#E2E8F0]">ID</th>
+                      <th className="border border-[#263344] px-3 py-2 font-semibold text-[#E2E8F0]">Finding</th>
+                      <th className="border border-[#263344] px-3 py-2 font-semibold text-[#E2E8F0]">Classification</th>
+                      <th className="border border-[#263344] px-3 py-2 font-semibold text-[#E2E8F0]">Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {lab.auditFindings.map((f) => (
+                      <tr key={f.id}>
+                        <td className="border border-[#263344] px-3 py-2 font-mono text-[#38BDF8]">{f.id}</td>
+                        <td className="border border-[#263344] px-3 py-2 text-[#E2E8F0]">{f.finding}</td>
+                        <td className="border border-[#263344] px-3 py-2 font-mono text-[#94A3B8]">{f.classification}</td>
+                        <td className="border border-[#263344] px-3 py-2 text-[#94A3B8]">{f.notes}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+
+          {/* Engineering Roadmap */}
+          {lab.roadmap && lab.roadmap.length > 0 && (
+            <section className="rounded-xl border border-[#263344] bg-[#101925] p-6">
+              <h2 className="mb-3 text-lg font-semibold text-[#E2E8F0]">Engineering Roadmap</h2>
+              <ul className="space-y-2 text-xs">
+                {lab.roadmap.map((r) => (
+                  <li key={r.version} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#263344] bg-[#080D14] px-3 py-2">
+                    <span className="font-mono text-[#E2E8F0]">
+                      <strong className="text-[#38BDF8]">{r.version}</strong> — {r.title}
+                    </span>
+                    <span className={r.status === "baseline" ? "font-mono text-emerald-400" : "font-mono text-[#94A3B8]"}>
+                      {r.status === "baseline" ? "Established Baseline" : "Planned"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* Security & Simulation Disclosure */}
+          {lab.securityDisclosure && (
+            <section className="rounded-xl border border-[#263344] bg-[#101925] p-6">
+              <h2 className="mb-2 text-lg font-semibold text-[#E2E8F0]">Security &amp; Simulation Disclosure</h2>
+              <p className="text-sm leading-relaxed text-[#94A3B8]">{lab.securityDisclosure}</p>
+            </section>
+          )}
+
           {/* Supporting Artifacts & GitHub Links */}
           {lab.links && (
             <section className="rounded-xl border border-[#263344] bg-[#101925] p-6">
@@ -278,6 +387,36 @@ export default function LabDetail() {
                     className="inline-flex items-center gap-1.5 rounded-lg border border-[#263344] bg-[#080D14] px-4 py-2 text-xs font-medium text-[#E2E8F0] hover:border-[#38BDF8]"
                   >
                     Troubleshooting Case Study <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
+                {lab.links.audit && (
+                  <a
+                    href={lab.links.audit}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#263344] bg-[#080D14] px-4 py-2 text-xs font-medium text-[#E2E8F0] hover:border-[#38BDF8]"
+                  >
+                    Technical Audit <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
+                {lab.links.roadmap && (
+                  <a
+                    href={lab.links.roadmap}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#263344] bg-[#080D14] px-4 py-2 text-xs font-medium text-[#E2E8F0] hover:border-[#38BDF8]"
+                  >
+                    Roadmap <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
+                {lab.links.security && (
+                  <a
+                    href={lab.links.security}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#263344] bg-[#080D14] px-4 py-2 text-xs font-medium text-[#E2E8F0] hover:border-[#38BDF8]"
+                  >
+                    Security Documentation <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 )}
                 {lab.links.pkt && (
