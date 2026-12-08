@@ -236,7 +236,9 @@ describe("Mission 2028 Portfolio Application", () => {
     ]) {
       expect(screen.getByRole("button", { name: cat })).toBeInTheDocument();
     }
-    expect(screen.getByRole("heading", { name: /VLAN Segmentation & Inter-VLAN Routing/i })).toBeInTheDocument();
+    const labHeadings = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    expect(labHeadings[0]).toContain("Alchemy Guild Corporate Campus Network");
+    expect(labHeadings[1]).toContain("VLAN Segmentation & Inter-VLAN Routing");
 
     renderAtRoute("/lab/vlan-segmentation-inter-vlan-routing");
     expect(
@@ -372,5 +374,24 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     fireEvent.keyDown(window, { key: "Escape" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
+  it("renders /lab/alchemy-guild-corporate-campus-network with topology images, audit, and roadmap", () => {
+    renderAtRoute("/lab/alchemy-guild-corporate-campus-network");
+    expect(
+      screen.getByRole("heading", { name: /Alchemy Guild Corporate Campus Network/i })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/In Development/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/v0\.1\.0/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/CAN-001/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/CAN-012/i)).toBeInTheDocument();
+    expect(screen.getByText(/Validated campus simulation/i)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /LAB-001.*network topology diagram/i })).toHaveAttribute(
+      "src",
+      "/media/lab-001-logical-topology.png"
+    );
+    expect(screen.getByRole("img", { name: /LAB-001.*physical campus topology diagram/i })).toHaveAttribute(
+      "src",
+      "/media/lab-001-physical-topology.png"
+    );
   });
 });
