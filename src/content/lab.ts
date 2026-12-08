@@ -46,6 +46,8 @@ export interface LabExercise {
   publicationStatus: PublicationStatus;
   completedAt?: string;
   revisedAt?: string;
+  version?: string;
+  initiative?: string;
   technologies?: string[];
   learningObjectives?: string[];
   certificationObjectives?: string[];
@@ -56,6 +58,12 @@ export interface LabExercise {
   topologyDescription?: string;
   topologyImage?: string;
   topologyCaption?: string;
+  physicalTopologyImage?: string;
+  physicalTopologyCaption?: string;
+  baselineMetrics?: { label: string; value: string }[];
+  auditFindings?: { id: string; finding: string; classification: string; notes: string }[];
+  roadmap?: { version: string; title: string; status: "baseline" | "planned" }[];
+  securityDisclosure?: string;
   addressingPlan?: string;
   implementationSteps?: string[];
   configurationExamples?: string;
@@ -74,6 +82,9 @@ export interface LabExercise {
     troubleshooting?: string;
     pkt?: string;
     topology?: string;
+    audit?: string;
+    roadmap?: string;
+    security?: string;
   };
   relatedInitiativeIds?: string[];
   relatedProjectSlugs?: string[];
@@ -89,6 +100,91 @@ export const LAB_CATEGORIES: LabCategory[] = [
 ];
 
 export const LAB_EXERCISES: LabExercise[] = [
+  {
+    id: "LAB-001",
+    slug: "alchemy-guild-corporate-campus-network",
+    title: "Alchemy Guild Corporate Campus Network",
+    version: "v0.1.0",
+    initiative: "The Mission",
+    summary:
+      "An evolving enterprise campus network simulation designed to develop practical skills in network architecture, switching, routing, infrastructure services, security hardening, and defensive AI research. Originally created before formal Network+ coursework, the project now serves as a documented engineering baseline for continuous improvement.",
+    category: "Routing & Switching",
+    difficulty: "Intermediate",
+    completionStatus: "in-progress",
+    publicationStatus: "published",
+    environment: "Cisco Packet Tracer (Fictional Educational Simulation)",
+    technologies: [
+      "Cisco IOS",
+      "VLANs",
+      "IEEE 802.1Q",
+      "SVIs",
+      "OSPF",
+      "PVST+",
+      "IPv4",
+      "DNS",
+    ],
+    baselineMetrics: [
+      { label: "Primary Campus Buildings", value: "3" },
+      { label: "Campus Core Switches", value: "2" },
+      { label: "Main HQ Departmental Access Switches", value: "5" },
+      { label: "Addressed Main HQ SVIs", value: "5" },
+      { label: "Active Main HQ Trunk Links", value: "5" },
+      { label: "Baseline Functional Checks Passed", value: "9 of 10" },
+      { label: "Documented Technical Audit Findings", value: "12" },
+      { label: "Established OSPF Neighbor Adjacencies", value: "0" },
+    ],
+    topologyDescription:
+      "Three-building simulated campus topology: Main HQ (partially implemented with 5 departmental access switches, 5 addressed SVIs, and 5 active 802.1Q trunks) alongside unfinished Admin Building and Tech Annex segments.",
+    topologyImage: "/media/lab-001-logical-topology.png",
+    topologyCaption:
+      "Logical topology of the Alchemy Guild Corporate Campus Network (v0.1.0 baseline) in Cisco Packet Tracer.",
+    physicalTopologyImage: "/media/lab-001-physical-topology.png",
+    physicalTopologyCaption:
+      "Physical campus layout showing Main HQ, Admin Building, and Tech Annex.",
+    observedResults: [
+      "Main HQ departmental VLANs, 5 addressed SVIs, and 5 active 802.1Q trunk links operational at baseline.",
+      "9 of 10 distinct functional checks passed (limited baseline; does not represent comprehensive campus validation).",
+      "Admin Building and Tech Annex remain unfinished in v0.1.0.",
+      "0 OSPF neighbor adjacencies established due to confirmed network statement mismatch (CAN-001).",
+    ],
+    auditFindings: [
+      { id: "CAN-001", finding: "OSPF network 10.0.1.0/30 does not match routed interface 10.0.1.5/30", classification: "Confirmed Defect", notes: "Use 10.0.1.4/30 statement in future revision; verify peer configuration and adjacency." },
+      { id: "CAN-002", finding: "Gi1/0/7 secondary campus link is access VLAN1", classification: "Incomplete Functionality", notes: "Incomplete routed redundancy; design and validate second uplink." },
+      { id: "CAN-003", finding: "Trunks allow VLANs 1–1005", classification: "Configuration Observation", notes: "Review and restrict allowed VLANs according to design." },
+      { id: "CAN-004", finding: "Native VLAN1", classification: "Configuration Observation", notes: "Review dedicated native VLAN and peer consistency." },
+      { id: "CAN-005", finding: "VLAN29 has no documented purpose or IP", classification: "Configuration Observation", notes: "Investigate; not inherently a fault." },
+      { id: "CAN-006", finding: "PVST roots vary with default priorities", classification: "Proposed Design Improvement", notes: "Define intentional root placement; validate convergence." },
+      { id: "CAN-007", finding: "No inter-VLAN ACLs in supplied Main HQ config", classification: "Proposed Design Improvement", notes: "Design least-privilege policies; validate permitted and denied flows." },
+      { id: "CAN-008", finding: "Original Type 5 enable secret", classification: "Security Hygiene", notes: "Removed from public running/startup configs; original hash omitted." },
+      { id: "CAN-009", finding: "Marketing trunk retains access VLAN20 setting", classification: "Configuration Observation", notes: "Review redundant setting; trunk currently operational." },
+      { id: "CAN-010", finding: "No DHCP relay on SVIs", classification: "Incomplete Functionality", notes: "Future requirement only if DHCP server is off-subnet." },
+      { id: "CAN-011", finding: "DNS A record resolves to unreachable .205", classification: "Confirmed Defect", notes: "Confirmed symptom; likely stale/wrong record, intended .250 not conclusively established." },
+      { id: "CAN-012", finding: "Security PC has no configured DNS resolver", classification: "Confirmed Defect", notes: "Confirmed configuration gap; configure appropriate resolver in future services phase." },
+    ],
+    roadmap: [
+      { version: "v0.1.0", title: "Historical baseline", status: "baseline" },
+      { version: "v0.2.0", title: "Main HQ remediation", status: "planned" },
+      { version: "v0.3.0", title: "Admin Building and Tech Annex", status: "planned" },
+      { version: "v0.4.0", title: "Campus OSPF", status: "planned" },
+      { version: "v0.5.0", title: "DHCP and DNS services", status: "planned" },
+      { version: "v0.6.0", title: "Redundancy and failover", status: "planned" },
+      { version: "v0.7.0", title: "Security hardening", status: "planned" },
+      { version: "v0.8.0", title: "Network monitoring", status: "planned" },
+      { version: "v0.9.0", title: "Defensive AI research", status: "planned" },
+      { version: "v1.0.0", title: "Validated campus simulation", status: "planned" },
+    ],
+    securityDisclosure:
+      "Fictional educational simulation under The Mission. Personally configured credentials were removed through manual review and default Cisco simulation credentials were retained; no independent binary credential inspection is claimed. Cisco Packet Tracer does not natively support proposed AI research or all future monitoring requirements.",
+    links: {
+      repo: "https://github.com/Tmalone1250/network_plus/tree/main/labs/LAB-001-Alchemy-Guild-Campus",
+      readme: "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-001-Alchemy-Guild-Campus/README.md",
+      verification: "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-001-Alchemy-Guild-Campus/evidence/baseline-verification.md",
+      audit: "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-001-Alchemy-Guild-Campus/audits/baseline-technical-audit.md",
+      roadmap: "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-001-Alchemy-Guild-Campus/ROADMAP.md",
+      security: "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-001-Alchemy-Guild-Campus/SECURITY.md",
+      pkt: "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-001-Alchemy-Guild-Campus/packet-tracer/LAB-001_Campus_v0.1.0_Public.pkt",
+    },
+  },
   {
     id: "LAB-002",
     slug: "vlan-segmentation-inter-vlan-routing",
