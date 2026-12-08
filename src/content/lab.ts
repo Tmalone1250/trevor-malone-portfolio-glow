@@ -165,7 +165,7 @@ export const LAB_EXERCISES: LabExercise[] = [
     ],
     topologyDescription:
       "A two-tier simulated topology in Cisco Packet Tracer consisting of one Cisco 3560 multilayer switch (CORE-SW) connected via an IEEE 802.1Q trunk (Native VLAN 99) to one Cisco 2960 access switch (ACCESS-SW), serving four end devices across two departmental VLANs.",
-    topologyImage: "/media/lab-002-topology.png",
+    topologyImage: "/labs/002.png",
     topologyCaption:
       "Cisco Packet Tracer topology for LAB-002 showing CORE-SW (3560), ACCESS-SW (2960), 802.1Q trunk (Native VLAN 99), and four end devices in VLAN 10 (IT) and VLAN 20 (HR).",
     implementationSteps: [

@@ -247,7 +247,7 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(screen.getByText(/Missing VLAN database entries on CORE-SW/i)).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /LAB-002/i })).toHaveAttribute(
       "src",
-      "/media/lab-002-topology.png"
+      "/labs/002.png"
     );
 
     renderAtRoute("/lab/unknown-lab-xyz");
