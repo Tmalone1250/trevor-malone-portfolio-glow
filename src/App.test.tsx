@@ -239,6 +239,7 @@ describe("Mission 2028 Portfolio Application", () => {
     const labHeadings = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
     expect(labHeadings[0]).toContain("Alchemy Guild Corporate Campus Network");
     expect(labHeadings[1]).toContain("VLAN Segmentation & Inter-VLAN Routing");
+    expect(labHeadings[2]).toContain("OSPF Fundamentals & Dynamic Routing");
 
     renderAtRoute("/lab/vlan-segmentation-inter-vlan-routing");
     expect(
@@ -392,6 +393,22 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(screen.getByRole("img", { name: /LAB-001.*physical campus topology diagram/i })).toHaveAttribute(
       "src",
       "/media/lab-001-physical-topology.png"
+    );
+  });
+  it("renders /lab/ospf-fundamentals-dynamic-routing with OSPF results, findings, and topology", () => {
+    renderAtRoute("/lab/ospf-fundamentals-dynamic-routing");
+    expect(
+      screen.getByRole("heading", { name: /OSPF Fundamentals & Dynamic Routing/i })
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/1\.1\.1\.1/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/2\.2\.2\.2/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/10\.0\.0\.0\/30/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/OSPF-001/i)).toBeInTheDocument();
+    expect(screen.getByText(/OSPF-002/i)).toBeInTheDocument();
+    expect(screen.getByText(/OSPF-003/i)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /LAB-003.*network topology diagram/i })).toHaveAttribute(
+      "src",
+      "/media/lab-003-topology.png"
     );
   });
 });
