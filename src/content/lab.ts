@@ -333,4 +333,134 @@ export const LAB_EXERCISES: LabExercise[] = [
       topology: "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-002-VLAN-Segmentation/LAB-002_GitHub_Artifacts/labs/LAB-002-VLAN-Segmentation/topology.png",
     },
   },
+  {
+    id: "LAB-003",
+    slug: "ospf-fundamentals-dynamic-routing",
+    title: "OSPF Fundamentals & Dynamic Routing",
+    initiative: "The Mission",
+    summary:
+      "Simulated Cisco Packet Tracer lab implementing single-area OSPFv2 (Process 1, Area 0) across two Cisco 2911 routers, two Cisco 2960 access switches, and two endpoint workstations, establishing dynamic routing without static routes and providing a practical foundation for the planned OSPF remediation in LAB-001.",
+    category: "Routing & Switching",
+    difficulty: "Intermediate",
+    completionStatus: "completed",
+    publicationStatus: "published",
+    completedAt: "December 8, 2026",
+    environment: "Cisco Packet Tracer — Educational Simulation",
+    technologies: [
+      "Cisco IOS",
+      "OSPFv2",
+      "Area 0",
+      "IPv4",
+      "ICMP",
+      "Traceroute",
+      "2911 Routers",
+      "2960 Switches",
+    ],
+    learningObjectives: [
+      "Configure single-area OSPFv2 (process 1, Area 0) with explicit router IDs (1.1.1.1 and 2.2.2.2) and wildcard masks.",
+      "Suppress unnecessary OSPF hello traffic on LAN-facing interfaces using passive-interface GigabitEthernet0/0.",
+      "Verify DR/BDR election (Router1 elected DR; Router2 elected BDR) and FULL neighbor adjacency.",
+      "Confirm dynamic route learning (AD 110, cost 2) without any static routes configured.",
+      "Build a practical foundation for the planned OSPF remediation in LAB-001 (note: LAB-001 has not yet been remediated).",
+    ],
+    deviceInventory: [
+      {
+        device: "Router1",
+        model: "Cisco 2911 Router",
+        role: "OSPF Router ID 1.1.1.1 (elected DR), gateway for LAN 1 (192.168.10.0/24)",
+      },
+      {
+        device: "Router2",
+        model: "Cisco 2911 Router",
+        role: "OSPF Router ID 2.2.2.2 (elected BDR), gateway for LAN 2 (192.168.20.0/24)",
+      },
+      {
+        device: "Switch1, Switch2",
+        model: "Cisco 2960 Access Switches (2x)",
+        role: "Layer 2 access switches connecting endpoint workstations to Router1 and Router2",
+      },
+      {
+        device: "PC1, PC2",
+        model: "Endpoint Workstations (2x)",
+        role: "Simulated hosts in LAN 1 (192.168.10.0/24) and LAN 2 (192.168.20.0/24)",
+      },
+    ],
+    topologyDescription:
+      "Point-to-point /30 transit network (10.0.0.0/30) connecting two Cisco 2911 routers (Router1 and Router2), each serving a dedicated LAN segment via a Cisco 2960 access switch and one endpoint workstation.",
+    topologyImage: "/media/lab-003-topology.png",
+    topologyCaption:
+      "Cisco Packet Tracer topology for LAB-003 showing Router1 (1.1.1.1, DR), Router2 (2.2.2.2, BDR), 10.0.0.0/30 transit link, and LAN 1 / LAN 2 segments.",
+    addressingPlan: `LAN 1:    192.168.10.0/24  (Router1 Gi0/0, passive-interface)
+LAN 2:    192.168.20.0/24  (Router2 Gi0/0, passive-interface)
+Transit:  10.0.0.0/30      (Router1 <-> Router2 OSPF Area 0)`,
+    configurationExamples: `! Router1 (Router ID 1.1.1.1 — DR)
+router ospf 1
+ router-id 1.1.1.1
+ passive-interface GigabitEthernet0/0
+ network 192.168.10.0 0.0.0.255 area 0
+ network 10.0.0.0 0.0.0.3 area 0
+
+! Router2 (Router ID 2.2.2.2 — BDR)
+router ospf 1
+ router-id 2.2.2.2
+ passive-interface GigabitEthernet0/0
+ network 192.168.20.0 0.0.0.255 area 0
+ network 10.0.0.0 0.0.0.3 area 0`,
+    implementationSteps: [
+      "Configured IPv4 addressing on Router1 and Router2 for LAN 1 (192.168.10.0/24), LAN 2 (192.168.20.0/24), and the 10.0.0.0/30 transit link.",
+      "Verified pre-OSPF cross-LAN connectivity failed (0/8 successful echo requests) with no static routes configured.",
+      "Enabled OSPF process 1 on both routers with explicit router IDs (1.1.1.1 and 2.2.2.2) and Area 0 network statements.",
+      "Configured passive-interface GigabitEthernet0/0 on both routers to prevent OSPF neighbor formation on LAN segments.",
+      "Verified FULL neighbor adjacency, DR/BDR election, dynamic route installation (AD 110, cost 2), and bidirectional ICMP/traceroute.",
+    ],
+    observedResults: [
+      "Pre-OSPF cross-LAN connectivity: 0/8 successful echo requests (no static routes configured).",
+      "Post-OSPF cross-LAN connectivity: 8/8 successful echo requests.",
+      "Router1 (1.1.1.1) elected DR; Router2 (2.2.2.2) elected BDR with FULL neighbor adjacency on both routers.",
+      "Dynamically learned remote LAN routes installed with administrative distance 110 and OSPF cost 2.",
+      "Successful bidirectional traceroute through both routers.",
+    ],
+    troubleshootingIncidents: [
+      {
+        issue: "OSPF-001: Initial /24 transit subnet corrected to /30",
+        symptoms: "Transit link initially configured with a /24 mask instead of a point-to-point /30.",
+        diagnosticCommands: ["show ip interface brief", "show running-config"],
+        rootCause: "Initial transit subnetting used /24 rather than /30.",
+        resolution: "Corrected transit subnet to 10.0.0.0/30 and aligned OSPF wildcard mask (0.0.0.3). Resolved.",
+        verification: "Confirmed /30 addressing and OSPF Area 0 adjacency.",
+      },
+      {
+        issue: "OSPF-002: OSPF interface brief reports 0/0 neighbors despite FULL adjacency",
+        symptoms: "show ip ospf interface brief displayed 0/0 neighbors while show ip ospf neighbor showed FULL adjacency.",
+        diagnosticCommands: ["show ip ospf interface brief", "show ip ospf neighbor", "show ip route ospf"],
+        rootCause: "Unresolved simulator display discrepancy (not claimed as a confirmed simulator defect).",
+        resolution: "Unresolved, nonblocking — dynamic routing and FULL adjacency functioned normally.",
+        verification: "Confirmed 8/8 cross-LAN echo requests and dynamic OSPF routes (AD 110, cost 2).",
+      },
+      {
+        issue: "OSPF-003: CEF disabled on Router1 and enabled on Router2",
+        symptoms: "Cisco Express Forwarding state differed between Router1 and Router2.",
+        diagnosticCommands: ["show ip cef"],
+        rootCause: "Informational observation; no performance comparison was conducted.",
+        resolution: "Documented as informational; no configuration change required.",
+        verification: "N/A",
+      },
+    ],
+    limitations: [
+      "Simulated in Cisco Packet Tracer — Educational Simulation; not production hardware.",
+      "LAB-003 provides a practical foundation for the planned OSPF remediation in LAB-001, but LAB-001 has not yet been remediated.",
+    ],
+    lessonsLearned: [
+      "Explicit router IDs (1.1.1.1, 2.2.2.2) and matching /30 wildcard masks (0.0.0.3) keep single-area OSPF predictable.",
+      "Using passive-interface on LAN-facing ports prevents unnecessary OSPF hello advertisements toward end-user switches.",
+    ],
+    links: {
+      repo: "https://github.com/Tmalone1250/network_plus/tree/main/labs/LAB-003-OSPF-Fundamentals",
+      readme: "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-003-OSPF-Fundamentals/README.md",
+      verification: "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-003-OSPF-Fundamentals/evidence/verification.md",
+      troubleshooting: "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-003-OSPF-Fundamentals/troubleshooting.md",
+      pkt: "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-003-OSPF-Fundamentals/packet-tracer/LAB-003_OSPF_Fundamentals.pkt",
+      topology: "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-003-OSPF-Fundamentals/evidence/topology.png",
+    },
+  },
 ];
