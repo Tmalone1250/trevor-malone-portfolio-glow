@@ -240,6 +240,7 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(labHeadings[0]).toContain("Alchemy Guild Corporate Campus Network");
     expect(labHeadings[1]).toContain("VLAN Segmentation & Inter-VLAN Routing");
     expect(labHeadings[2]).toContain("OSPF Fundamentals & Dynamic Routing");
+    expect(labHeadings[3]).toContain("Extended ACLs & Network Access Control");
 
     renderAtRoute("/lab/vlan-segmentation-inter-vlan-routing");
     expect(
@@ -409,6 +410,23 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(screen.getByRole("img", { name: /LAB-003.*network topology diagram/i })).toHaveAttribute(
       "src",
       "/media/lab-003-topology.png"
+    );
+  });
+  it("renders /lab/extended-acls-network-access-control with ACL results, ACL-001, and topology", () => {
+    renderAtRoute("/lab/extended-acls-network-access-control");
+    expect(
+      screen.getByRole("heading", { name: /Extended ACLs & Network Access Control/i })
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/20\/20/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/25 cumulative matches/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/ACL-001/i)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /LAB-004.*network topology diagram/i })).toHaveAttribute(
+      "src",
+      "/media/lab-004-topology.png"
+    );
+    expect(screen.getByRole("link", { name: /Packet Tracer \(\.pkt\)/i })).toHaveAttribute(
+      "href",
+      "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-004-Extended-ACLs/packet-tracer/LAB-004-Extended_ALCs_and_NACs.pkt"
     );
   });
 });
