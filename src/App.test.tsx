@@ -241,6 +241,7 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(labHeadings[1]).toContain("VLAN Segmentation & Inter-VLAN Routing");
     expect(labHeadings[2]).toContain("OSPF Fundamentals & Dynamic Routing");
     expect(labHeadings[3]).toContain("Extended ACLs & Network Access Control");
+    expect(labHeadings[4]).toContain("Wireless Networking & Security");
 
     renderAtRoute("/lab/vlan-segmentation-inter-vlan-routing");
     expect(
@@ -427,6 +428,26 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(screen.getByRole("link", { name: /Packet Tracer \(\.pkt\)/i })).toHaveAttribute(
       "href",
       "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-004-Extended-ACLs/packet-tracer/LAB-004-Extended_ALCs_and_NACs.pkt"
+    );
+  });
+  it("renders /lab/wireless-networking-and-security with WLAN findings, ACL 110, and topology", () => {
+    renderAtRoute("/lab/wireless-networking-and-security");
+    expect(
+      screen.getByRole("heading", { name: /Wireless Networking & Security/i })
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/AG-Corporate/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/AG-Guest/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/192\.168\.10\.50/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/WLAN-001/i)).toBeInTheDocument();
+    expect(screen.getByText(/WLAN-002/i)).toBeInTheDocument();
+    expect(screen.getByText(/WLAN-003/i)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /LAB-005.*network topology diagram/i })).toHaveAttribute(
+      "src",
+      "/media/lab-005-topology.png"
+    );
+    expect(screen.getByRole("link", { name: /Packet Tracer \(\.pkt\)/i })).toHaveAttribute(
+      "href",
+      "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-005-Wireless-Networking/packet-tracer/LAB-005_Wireless_Networking_and_Security.pkt"
     );
   });
 });
