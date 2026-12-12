@@ -498,7 +498,7 @@ router ospf 1
         role: "Layer 2/3 core hosting SVIs for VLAN 10, VLAN 20, VLAN 30, inter-VLAN routing, and extended ACL enforcement",
       },
       {
-        device: "SW-IT, SW-HR, SW-SRV",
+        device: "ACCESS-SW-1, ACCESS-SW-2, ACCESS-SW-3",
         model: "Cisco Catalyst 2960-24TT Access Switches (3x)",
         role: "Layer 2 access switches connected via restricted 802.1Q trunks (Native VLAN 99)",
       },
