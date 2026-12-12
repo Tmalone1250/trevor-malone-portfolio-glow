@@ -244,6 +244,7 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(labHeadings[2]).toContain("OSPF Fundamentals & Dynamic Routing");
     expect(labHeadings[3]).toContain("Extended ACLs & Network Access Control");
     expect(labHeadings[4]).toContain("Wireless Networking & Security");
+    expect(labHeadings[5]).toContain("DHCP Relay & Centralized Network Services");
 
     renderAtRoute("/lab/vlan-segmentation-inter-vlan-routing");
     expect(
@@ -450,6 +451,23 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(screen.getByRole("link", { name: /Packet Tracer \(\.pkt\)/i })).toHaveAttribute(
       "href",
       "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-005-Wireless-Networking/packet-tracer/LAB-005_Wireless_Networking_and_Security.pkt"
+    );
+  });
+  it("renders /lab/dhcp-relay-centralized-network-services with relay, DNS, and topology", () => {
+    renderAtRoute("/lab/dhcp-relay-centralized-network-services");
+    expect(
+      screen.getByRole("heading", { name: /DHCP Relay & Centralized Network Services/i })
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/192\.168\.30\.250/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/infra\.ag\.lan/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/2\/2 successful/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole("img", { name: /LAB-006.*network topology diagram/i })).toHaveAttribute(
+      "src",
+      "/media/lab-006-topology.png"
+    );
+    expect(screen.getByRole("link", { name: /Packet Tracer \(\.pkt\)/i })).toHaveAttribute(
+      "href",
+      "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-006_DHCP_Relay_and_Centralized_Network_Services/packet-tracer/LAB-006_DHCP_Relay_and_Centralized_Network_Services.pkt"
     );
   });
 });
