@@ -99,6 +99,7 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(screen.getByText(/Securitas/i)).toBeInTheDocument();
     expect(screen.getByText(/ITRenew/i)).toBeInTheDocument();
     expect(screen.getByText(/Technical Capabilities/i)).toBeInTheDocument();
+    expect(screen.getByText(/Alta Labs networking fundamentals/i)).toBeInTheDocument();
 
     renderAtRoute("/research");
     expect(
@@ -115,13 +116,14 @@ describe("Mission 2028 Portfolio Application", () => {
       screen.getByRole("heading", { name: /Certifications & Professional Development/i })
     ).toBeInTheDocument();
     const earned = CERTIFICATIONS.filter((c) => c.category === "earned-credential");
-    expect(earned).toHaveLength(4);
+    expect(earned).toHaveLength(5);
     expect(screen.queryByText(/IBM AI Engineering Professional Certificate/i)).toBeNull();
     expect(screen.getByText(/IBM Full Stack Software Developer Certification/i)).toBeInTheDocument();
     expect(screen.getByText(/IBM AI Developer Certification/i)).toBeInTheDocument();
     expect(screen.getByText(/DeFi \(Decentralized Finance\) For Everyone/i)).toBeInTheDocument();
     expect(screen.getByText(/Web3 Solidity Developer/i)).toBeInTheDocument();
     expect(screen.getByText(/Texas Level II Security Officer Registration/i)).toBeInTheDocument();
+    expect(screen.getByText(/Altitude 1000 – Alta Labs Networking Foundations/i)).toBeInTheDocument();
     expect(screen.getByText(/CompTIA Network\+ Training Course/i)).toBeInTheDocument();
     expect(screen.getByText(/Current Certification Preparation/i)).toBeInTheDocument();
     expect(screen.getByText(/Future Certification Objectives/i)).toBeInTheDocument();

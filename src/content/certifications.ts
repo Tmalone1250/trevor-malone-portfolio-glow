@@ -26,6 +26,15 @@ export const CERTIFICATIONS: CertificationEntry[] = [
     status: "active",
   },
   {
+    id: "alta-labs-altitude-1000",
+    title: "Altitude 1000 – Alta Labs Networking Foundations",
+    issuer: "Alta Labs",
+    date: "December 2026",
+    category: "earned-credential",
+    status: "completed",
+    notes: "Completed networking foundations training and earned the Altitude 1000 Certificate with a final assessment score of 90%.",
+  },
+  {
     id: "ibm-full-stack",
     title: "IBM Full Stack Software Developer Certification",
     issuer: "Coursera (IBM)",
