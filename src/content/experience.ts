@@ -13,9 +13,9 @@ export interface ExperienceEntry {
 export const EXPERIENCE_ENTRIES: ExperienceEntry[] = [
   {
     id: "securitas",
-    organization: "Securitas",
+    organization: "Signal/Securitas",
     role: "Corporate Security Officer",
-    period: "March 2, 2026 – Present",
+    period: "March 3, 2023 – Present",
     status: "active",
     kind: "employment",
     highlights: [
