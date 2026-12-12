@@ -19,7 +19,7 @@ export const CURRENT_DEVELOPMENT: DevelopmentFocusItem[] = [
     id: "network-plus-prep",
     title: "CompTIA Network+ Preparation",
     status: "ongoing-study",
-    summary: "Structured study of networking fundamentals, routing, switching, subnetting, and troubleshooting.",
+    summary: "Completed Alta Labs Altitude 1000 Networking Foundations training and currently preparing for the CompTIA Network+ certification exam.",
   },
   {
     id: "packet-tracer-labs",

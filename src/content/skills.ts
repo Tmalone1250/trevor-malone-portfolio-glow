@@ -17,6 +17,8 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
       "Switch & router refurbishment / sanitization",
       "TCP/IP & subnetting (ongoing study)",
       "VLANs & segmentation (Cisco Packet Tracer)",
+      "Alta Labs networking fundamentals",
+      "Wireless networking (WPA2-PSK AES)",
     ],
   },
   {
