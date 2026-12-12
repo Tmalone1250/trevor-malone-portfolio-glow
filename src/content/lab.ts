@@ -498,7 +498,7 @@ router ospf 1
         role: "Layer 2/3 core hosting SVIs for VLAN 10, VLAN 20, VLAN 30, inter-VLAN routing, and extended ACL enforcement",
       },
       {
-        device: "ACCESS-SW-1, ACCESS-SW-2, ACCESS-SW-3",
+        device: "SW-IT, SW-HR, SW-SRV",
         model: "Cisco Catalyst 2960-24TT Access Switches (3x)",
         role: "Layer 2 access switches connected via restricted 802.1Q trunks (Native VLAN 99)",
       },
@@ -730,7 +730,7 @@ router ospf 1
     ],
     learningObjectives: [
       "Migrate from local switch-based DHCP pools to a centralized DHCP and DNS server (192.168.30.250) in VLAN 30 (SERVERS).",
-      "Configure ip helper-address on VLAN 10 (IT) and VLAN 20 (HR) SVIs to relay broadcast DHCPDISCOVER frames across Layer 3 boundaries.",
+      "Configure ip helper-address on VLAN 10 (IT) and VLAN 20 (HR) SVIs to forward DHCP messages across Layer 3 boundaries.",
       "Resolve Cisco IOS command hierarchy, syntax, and subnet mask versus wildcard mask errors independently.",
       "Validate centralized DNS resolution (infra.ag.lan), configuration persistence, and DHCP renewal.",
     ],
@@ -741,12 +741,12 @@ router ospf 1
         role: "Layer 2/3 core hosting VLAN 10/20/30 SVIs, 802.1Q trunks, and ip helper-address relay",
       },
       {
-        device: "ACCESS-SW-1, ACCESS-SW-2, ACCESS-SW-3",
+        device: "SW-IT, SW-HR, SW-SRV",
         model: "Cisco Catalyst 2960-24TT Access Switches (3x)",
         role: "Layer 2 access switches connected via 802.1Q trunks (Native VLAN 99)",
       },
       {
-        device: "INFRA-SRV",
+        device: "SRV-INFRA",
         model: "Dedicated Infrastructure Server",
         role: "Centralized DHCP and DNS server at 192.168.30.250 (VLAN 30) serving infra.ag.lan",
       },
@@ -793,13 +793,13 @@ router ospf 1
       "Cisco Packet Tracer topology for LAB-006 showing SW-CORE (3560-24PS), three 2960-24TT access switches, client PCs, and the centralized DHCP/DNS server (192.168.30.250).",
     implementationSteps: [
       "Configured VLAN 10 (IT), VLAN 20 (HR), VLAN 30 (SERVERS), and Native VLAN 99 with three operational 802.1Q trunks and three routed SVIs.",
-      "Observed intentional DHCP failure (0/2 successful) before relay implementation after removing local DHCP pools on SW-CORE.",
+      "Recorded learner-reported pre-relay DHCP failure (0/2 successful) prior to relay implementation.",
       "Configured ip helper-address 192.168.30.250 on SVI Vlan10 and SVI Vlan20, and removed residual local DHCP exclusions.",
       "Validated centralized DHCP allocation (2/2 successful), client gateway/DNS assignments, and internal DNS resolution for infra.ag.lan.",
     ],
     observedResults: [
       "Direct CLI evidence: Three operational 802.1Q trunk connections, three operational routed VLAN interfaces, and three directly connected networks.",
-      "Screenshot / functional evidence: Pre-relay DHCP requests 0/2 successful; post-relay DHCP requests 2/2 successful with correct client gateway and DNS assignments.",
+      "Learner-reported outcome: Pre-relay DHCP requests 0/2 successful. Screenshot-supported outcome: Post-relay DHCP requests 2/2 successful with correct client gateway and DNS assignments.",
       "Learner-reported outcomes: Five DNS acceptance checks (infra.ag.lan) and save/reopen + DHCP renewal checks reported successful.",
       "Six documented troubleshooting findings covering local-to-centralized DHCP migration, IOS syntax, mask correction, and residual exclusion cleanup.",
     ],
@@ -832,7 +832,7 @@ router ospf 1
     limitations: [
       "Cisco Packet Tracer simulation rather than production deployment or physical hardware validation.",
       "No independent execution of the published Packet Tracer binary, and no independently captured giaddr or complete DORA packet fields.",
-      "Excluded-address counter discrepancy remains unexplained, and default serverPool is retained as an unused simulator artifact.",
+      "Excluded-address counter discrepancy remains unexplained, and default serverPool is retained as an unused simulator artifact (version-specific restrictions remain unverified).",
       "No independent device reboot validation, DHCP snooping, ACL enforcement, or redundancy testing.",
     ],
     lessonsLearned: [
