@@ -51,7 +51,7 @@ jobs:
 
       - name: Current-state secret scan (HEAD only)
         run: |
-          if git ls-files | grep -qiE '(^|/)\.env(\.|$)|\.pem$|\.key$|id_rsa|id_ed25519|credentials\.json'; then
+          if git ls-files | grep -viE '(^|/)\.env\.example$' | grep -qiE '(^|/)\.env(\.|$)|\.pem$|\.key$|id_rsa|id_ed25519|credentials\.json'; then
             echo "ERROR: Sensitive file pattern detected in tracked files."
             exit 1
           fi
