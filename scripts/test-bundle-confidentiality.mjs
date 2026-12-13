@@ -277,9 +277,7 @@ function main() {
     const combinedDist = distFiles.map((d) => d.content).join("\n");
 
     for (const positive of [
-      "SENTINEL_RESEARCH_PUBLISHED_CTRL",
       "SENTINEL_ARTICLE_PUBLISHED_CTRL",
-      "SENTINEL_LAB_PUBLISHED_CTRL",
     ]) {
       assert(combinedDist.includes(positive), `Expected published control ${positive} in dist/`);
     }

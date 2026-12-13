@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { PageContainer } from "@/components/common/PageContainer";
@@ -7,26 +7,55 @@ import { EmptyStateCard } from "@/components/common/EmptyStateCard";
 import { NetworkTopologyIllustration } from "@/components/common/NetworkTopologyIllustration";
 import { Pagination } from "@/components/common/Pagination";
 import { parsePageParam } from "@/lib/pagination";
-import { LAB_EXERCISES, LAB_CATEGORIES, type LabCategory } from "@/content/lab";
-import { validateAndFilterPublished } from "@/content/publishing";
+import { LAB_CATEGORIES, type LabCategory, type LabExercise } from "@/content/lab";
+import { getPublishedLabsPage } from "@/services/contentRepository";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 6;
-const PUBLISHED_LABS = validateAndFilterPublished(LAB_EXERCISES);
 
 export default function Lab() {
   const [category, setCategory] = useState<"all" | LabCategory>("all");
   const [searchParams, setSearchParams] = useSearchParams();
+  const [items, setItems] = useState<LabExercise[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const visible =
-    category === "all"
-      ? PUBLISHED_LABS
-      : PUBLISHED_LABS.filter((l) => l.category === category);
+  const rawPage = searchParams.get("page");
+  const requestedPage = parsePageParam(rawPage, Math.max(1, Math.ceil(totalCount / PAGE_SIZE) || 1));
 
-  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
-  const currentPage = parsePageParam(searchParams.get("page"), totalPages);
-  const startIdx = (currentPage - 1) * PAGE_SIZE;
-  const paginatedLabs = visible.slice(startIdx, startIdx + PAGE_SIZE);
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+
+    getPublishedLabsPage({
+      page: requestedPage,
+      pageSize: PAGE_SIZE,
+      category,
+    })
+      .then((res) => {
+        if (cancelled) return;
+        setItems(res.items);
+        setTotalCount(res.totalCount);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setItems([]);
+        setTotalCount(0);
+        setError("Unable to load lab documentation right now.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [requestedPage, category]);
+
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const currentPage = parsePageParam(rawPage, totalPages);
 
   function handleCategoryChange(nextCategory: "all" | LabCategory) {
     setCategory(nextCategory);
@@ -105,7 +134,7 @@ export default function Lab() {
                 key={cat}
                 type="button"
                 aria-pressed={category === cat}
-              onClick={() => handleCategoryChange(cat)}
+                onClick={() => handleCategoryChange(cat)}
                 className={cn(
                   "rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors",
                   category === cat
@@ -126,7 +155,17 @@ export default function Lab() {
             title="Laboratory Documentation"
             description="Published lab exercises with sanitized addressing plans, validation steps, and troubleshooting notes."
           />
-          {visible.length === 0 ? (
+          {loading ? (
+            <div className="rounded-xl border border-[#263344] bg-[#101925] p-8 text-sm text-[#94A3B8]">
+              Loading lab documentation...
+            </div>
+          ) : error ? (
+            <EmptyStateCard
+              title="Documentation Unavailable"
+              status="planned"
+              description={error}
+            />
+          ) : items.length === 0 ? (
             <EmptyStateCard
               title="No Published Lab Exercises Yet"
               status="ongoing-study"
@@ -135,7 +174,7 @@ export default function Lab() {
           ) : (
             <>
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                {paginatedLabs.map((lab) => (
+                {items.map((lab) => (
                   <article
                     key={lab.id}
                     className="rounded-xl border border-[#263344] bg-[#101925] p-6"
