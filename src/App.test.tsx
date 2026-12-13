@@ -1,4 +1,6 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import * as contentRepo from "./services/contentRepository";
+import { LAB_EXERCISES } from "./content/lab";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import App from "./App";
@@ -16,6 +18,24 @@ function renderAtRoute(path: string) {
 }
 
 describe("Mission 2028 Portfolio Application", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.spyOn(contentRepo, "getPublishedLabsPage").mockImplementation(async ({ page, pageSize, category }) => {
+      const published = LAB_EXERCISES.filter((l) => l.publicationStatus === "published");
+      const filtered = category === "all" ? published : published.filter((l) => l.category === category);
+      const start = (page - 1) * pageSize;
+      return { items: filtered.slice(start, start + pageSize), totalCount: filtered.length };
+    });
+    vi.spyOn(contentRepo, "getPublishedLabBySlug").mockImplementation(
+      async (slug) => LAB_EXERCISES.find((l) => l.slug === slug && l.publicationStatus === "published") ?? null
+    );
+    vi.spyOn(contentRepo, "getPublishedResearchInitiatives").mockResolvedValue(RESEARCH_INITIATIVES);
+    vi.spyOn(contentRepo, "getPublishedResearchPublications").mockResolvedValue([]);
+    vi.spyOn(contentRepo, "getPublishedResearchBySlug").mockImplementation(async (slug) => ({
+      initiative: RESEARCH_INITIATIVES.find((i) => i.slug === slug) ?? null,
+      publication: null,
+    }));
+  });
   it("renders the redesigned homepage with approved headline, 4 disciplines, and featured projects", () => {
     renderAtRoute("/");
     expect(
@@ -161,21 +181,21 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(screen.getByText("404")).toBeInTheDocument();
   });
 
-  it("renders all 5 planned research initiatives, initiative detail, and honest empty states", () => {
+  it("renders all 5 planned research initiatives, initiative detail, and honest empty states", async () => {
     expect(RESEARCH_INITIATIVES).toHaveLength(5);
     renderAtRoute("/research");
-    expect(screen.getByText(/R-001 — Network Intelligence Agent/i)).toBeInTheDocument();
+    expect(await screen.findByText(/R-001 — Network Intelligence Agent/i)).toBeInTheDocument();
     expect(screen.getByText(/R-005 — Agentic Network Defense Framework/i)).toBeInTheDocument();
     expect(screen.getByText(/Initial Priority/i)).toBeInTheDocument();
     expect(screen.getByText(/No Publications Yet/i)).toBeInTheDocument();
 
     renderAtRoute("/research/network-intelligence-agent");
     expect(
-      screen.getByRole("heading", { name: /R-001 — Network Intelligence Agent/i })
+      await screen.findByRole("heading", { name: /R-001 — Network Intelligence Agent/i })
     ).toBeInTheDocument();
 
     renderAtRoute("/research/unknown-initiative-xyz");
-    expect(screen.getByText("404")).toBeInTheDocument();
+    expect(await screen.findByText("404")).toBeInTheDocument();
 
     renderAtRoute("/articles");
     expect(screen.getByText(/Articles in Preparation/i)).toBeInTheDocument();
@@ -225,9 +245,9 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(screen.getByText("Val1")).toBeInTheDocument();
   });
 
-  it("renders /lab with 6 categories, LAB-002, and /lab/:slug detail page", () => {
+  it("renders /lab with 6 categories, LAB-002, and /lab/:slug detail page", async () => {
     renderAtRoute("/lab");
-    expect(screen.getByRole("heading", { name: /Network Engineering Home Lab/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /Alchemy Guild Corporate Campus Network/i })).toBeInTheDocument();
     for (const cat of [
       "Network Fundamentals",
       "Routing & Switching",
@@ -248,7 +268,7 @@ describe("Mission 2028 Portfolio Application", () => {
 
     renderAtRoute("/lab/vlan-segmentation-inter-vlan-routing");
     expect(
-      screen.getByRole("heading", { name: /VLAN Segmentation & Inter-VLAN Routing/i })
+      await screen.findByRole("heading", { name: /VLAN Segmentation & Inter-VLAN Routing/i })
     ).toBeInTheDocument();
     expect(screen.getAllByText(/CORE-SW/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/192\.168\.10\.0\/24/i)).toBeInTheDocument();
@@ -259,7 +279,7 @@ describe("Mission 2028 Portfolio Application", () => {
     );
 
     renderAtRoute("/lab/unknown-lab-xyz");
-    expect(screen.getByText("404")).toBeInTheDocument();
+    expect(await screen.findByText("404")).toBeInTheDocument();
   });
 
   it("strips draft and archived entries at build time via filterPublishedContentSource", () => {
@@ -381,10 +401,10 @@ describe("Mission 2028 Portfolio Application", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
-  it("renders /lab/alchemy-guild-corporate-campus-network with topology images, audit, and roadmap", () => {
+  it("renders /lab/alchemy-guild-corporate-campus-network with topology images, audit, and roadmap", async () => {
     renderAtRoute("/lab/alchemy-guild-corporate-campus-network");
     expect(
-      screen.getByRole("heading", { name: /Alchemy Guild Corporate Campus Network/i })
+      await screen.findByRole("heading", { name: /Alchemy Guild Corporate Campus Network/i })
     ).toBeInTheDocument();
     expect(screen.getByText(/In Development/i)).toBeInTheDocument();
     expect(screen.getAllByText(/v0\.1\.0/i).length).toBeGreaterThanOrEqual(1);
@@ -400,10 +420,10 @@ describe("Mission 2028 Portfolio Application", () => {
       "/media/lab-001-physical-topology.png"
     );
   });
-  it("renders /lab/ospf-fundamentals-dynamic-routing with OSPF results, findings, and topology", () => {
+  it("renders /lab/ospf-fundamentals-dynamic-routing with OSPF results, findings, and topology", async () => {
     renderAtRoute("/lab/ospf-fundamentals-dynamic-routing");
     expect(
-      screen.getByRole("heading", { name: /OSPF Fundamentals & Dynamic Routing/i })
+      await screen.findByRole("heading", { name: /OSPF Fundamentals & Dynamic Routing/i })
     ).toBeInTheDocument();
     expect(screen.getAllByText(/1\.1\.1\.1/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/2\.2\.2\.2/).length).toBeGreaterThanOrEqual(1);
@@ -416,10 +436,10 @@ describe("Mission 2028 Portfolio Application", () => {
       "/media/lab-003-topology.png"
     );
   });
-  it("renders /lab/extended-acls-network-access-control with ACL results, ACL-001, and topology", () => {
+  it("renders /lab/extended-acls-network-access-control with ACL results, ACL-001, and topology", async () => {
     renderAtRoute("/lab/extended-acls-network-access-control");
     expect(
-      screen.getByRole("heading", { name: /Extended ACLs & Network Access Control/i })
+      await screen.findByRole("heading", { name: /Extended ACLs & Network Access Control/i })
     ).toBeInTheDocument();
     expect(screen.getAllByText(/20\/20/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/25 cumulative matches/i).length).toBeGreaterThanOrEqual(1);
@@ -433,10 +453,10 @@ describe("Mission 2028 Portfolio Application", () => {
       "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-004-Extended-ACLs/packet-tracer/LAB-004-Extended_ALCs_and_NACs.pkt"
     );
   });
-  it("renders /lab/wireless-networking-and-security with WLAN findings, ACL 110, and topology", () => {
+  it("renders /lab/wireless-networking-and-security with WLAN findings, ACL 110, and topology", async () => {
     renderAtRoute("/lab/wireless-networking-and-security");
     expect(
-      screen.getByRole("heading", { name: /Wireless Networking & Security/i })
+      await screen.findByRole("heading", { name: /Wireless Networking & Security/i })
     ).toBeInTheDocument();
     expect(screen.getAllByText(/AG-Corporate/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/AG-Guest/i).length).toBeGreaterThanOrEqual(1);
@@ -453,10 +473,10 @@ describe("Mission 2028 Portfolio Application", () => {
       "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-005-Wireless-Networking/packet-tracer/LAB-005_Wireless_Networking_and_Security.pkt"
     );
   });
-  it("renders /lab/dhcp-relay-centralized-network-services with relay, DNS, and topology", () => {
+  it("renders /lab/dhcp-relay-centralized-network-services with relay, DNS, and topology", async () => {
     renderAtRoute("/lab/dhcp-relay-centralized-network-services");
     expect(
-      screen.getByRole("heading", { name: /DHCP Relay & Centralized Network Services/i })
+      await screen.findByRole("heading", { name: /DHCP Relay & Centralized Network Services/i })
     ).toBeInTheDocument();
     expect(screen.getAllByText(/192\.168\.30\.250/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/infra\.ag\.lan/i).length).toBeGreaterThanOrEqual(1);
@@ -469,5 +489,11 @@ describe("Mission 2028 Portfolio Application", () => {
       "href",
       "https://github.com/Tmalone1250/network_plus/blob/main/labs/LAB-006_DHCP_Relay_and_Centralized_Network_Services/packet-tracer/LAB-006_DHCP_Relay_and_Centralized_Network_Services.pkt"
     );
+  });
+  it("shows sanitized error on database failure without falling back to static content", async () => {
+    vi.spyOn(contentRepo, "getPublishedLabsPage").mockRejectedValueOnce(new Error("DB down"));
+    renderAtRoute("/lab");
+    expect(await screen.findByText(/Unable to load lab documentation right now/i)).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /Alchemy Guild Corporate Campus Network/i })).toBeNull();
   });
 });

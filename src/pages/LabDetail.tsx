@@ -1,13 +1,12 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { PageContainer } from "@/components/common/PageContainer";
 import { StatusBadge } from "@/components/common/StatusBadge";
-import { LAB_EXERCISES } from "@/content/lab";
-import { validateAndFilterPublished } from "@/content/publishing";
+import type { LabExercise } from "@/content/lab";
+import { getPublishedLabBySlug } from "@/services/contentRepository";
 import NotFound from "./NotFound";
-
-const PUBLISHED_LABS = validateAndFilterPublished(LAB_EXERCISES);
 
 function LabSection({ title, text, items }: { title: string; text?: string; items?: string[] }) {
   if (!text && (!items || items.length === 0)) return null;
@@ -28,7 +27,59 @@ function LabSection({ title, text, items }: { title: string; text?: string; item
 
 export default function LabDetail() {
   const { slug } = useParams<{ slug: string }>();
-  const lab = PUBLISHED_LABS.find((l) => l.slug === slug);
+  const [lab, setLab] = useState<LabExercise | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!slug) {
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    getPublishedLabBySlug(slug)
+      .then((res) => {
+        if (!cancelled) setLab(res);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLab(null);
+          setError("Unable to load lab details right now.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
+  if (loading) {
+    return (
+      <SiteLayout>
+        <PageContainer>
+          <div className="rounded-xl border border-[#263344] bg-[#101925] p-8 text-sm text-[#94A3B8]">
+            Loading lab details...
+          </div>
+        </PageContainer>
+      </SiteLayout>
+    );
+  }
+
+  if (error) {
+    return (
+      <SiteLayout>
+        <PageContainer>
+          <div className="rounded-xl border border-[#263344] bg-[#101925] p-8 text-sm text-[#94A3B8]">
+            {error}
+          </div>
+        </PageContainer>
+      </SiteLayout>
+    );
+  }
 
   if (!lab) {
     return <NotFound />;
