@@ -22,7 +22,7 @@ export default function Lab() {
   const [error, setError] = useState<string | null>(null);
 
   const rawPage = searchParams.get("page");
-  const requestedPage = parsePageParam(rawPage, Math.max(1, Math.ceil(totalCount / PAGE_SIZE) || 1));
+  const requestedPage = parsePageParam(rawPage, Number.MAX_SAFE_INTEGER);
 
   useEffect(() => {
     let cancelled = false;

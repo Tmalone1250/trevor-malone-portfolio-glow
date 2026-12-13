@@ -11,6 +11,19 @@ function isRecord(val: unknown): val is Record<string, unknown> {
   return typeof val === "object" && val !== null && !Array.isArray(val);
 }
 
+function sanitizeUrl(val: unknown): string | undefined {
+  if (typeof val !== "string") return undefined;
+  const trimmed = val.trim();
+  if (!trimmed || trimmed.startsWith("//")) return undefined;
+  if (trimmed.startsWith("/")) return trimmed;
+  try {
+    const u = new URL(trimmed);
+    return u.protocol === "https:" || u.protocol === "http:" ? trimmed : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function asStringArray(val: unknown): string[] | undefined {
   if (!Array.isArray(val)) return undefined;
   return val.filter((x): x is string => typeof x === "string");
@@ -60,9 +73,8 @@ function adaptLabRow(row: unknown): LabExercise {
     initiative: typeof row.initiative === "string" ? row.initiative : undefined,
     environment: typeof row.environment === "string" ? row.environment : undefined,
     technologies: asStringArray(row.technologies),
-    topologyImage: typeof row.topology_image === "string" ? row.topology_image : undefined,
-    physicalTopologyImage:
-      typeof row.physical_topology_image === "string" ? row.physical_topology_image : undefined,
+    topologyImage: sanitizeUrl(row.topology_image),
+    physicalTopologyImage: sanitizeUrl(row.physical_topology_image),
   };
 }
 
