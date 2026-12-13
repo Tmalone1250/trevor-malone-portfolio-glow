@@ -1,9 +1,11 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import type { LabExercise } from "./content/lab";
 import { parsePageParam } from "./lib/pagination";
+import * as contentRepo from "./services/contentRepository";
+import Lab from "./pages/Lab";
 
 function makeLab(idx: number, status: "published" | "draft" | "archived" = "published"): LabExercise {
   return {
@@ -31,16 +33,16 @@ describe("parsePageParam", () => {
   });
 });
 
-async function renderLabWithFixtures(fixtures: LabExercise[], initialEntry = "/lab") {
-  vi.resetModules();
-  vi.doMock("./content/lab", async () => {
-    const actual = await vi.importActual<typeof import("./content/lab")>("./content/lab");
+function renderLabWithFixtures(fixtures: LabExercise[], initialEntry = "/lab") {
+  vi.spyOn(contentRepo, "getPublishedLabsPage").mockImplementation(async ({ page, pageSize, category }) => {
+    const published = fixtures.filter((l) => l.publicationStatus === "published");
+    const filtered = category === "all" ? published : published.filter((l) => l.category === category);
+    const start = (page - 1) * pageSize;
     return {
-      ...actual,
-      LAB_EXERCISES: fixtures,
+      items: filtered.slice(start, start + pageSize),
+      totalCount: filtered.length,
     };
   });
-  const { default: Lab } = await import("./pages/Lab");
   cleanup();
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
@@ -56,24 +58,20 @@ describe("Home Lab Pagination", () => {
     vi.restoreAllMocks();
   });
 
-  afterEach(() => {
-    vi.doUnmock("./content/lab");
-  });
-
   it("renders empty state and hides pagination for 0 published labs", async () => {
-    await renderLabWithFixtures([]);
-    expect(screen.getByText(/No Published Lab Exercises Yet/i)).toBeInTheDocument();
+    renderLabWithFixtures([]);
+    expect(await screen.findByText(/No Published Lab Exercises Yet/i)).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: /Lab pagination/i })).toBeNull();
   });
 
   it("hides pagination for 1 and 6 published labs", async () => {
-    await renderLabWithFixtures([makeLab(1)]);
-    expect(screen.getByRole("heading", { name: "Test Lab 1" })).toBeInTheDocument();
+    renderLabWithFixtures([makeLab(1)]);
+    expect(await screen.findByRole("heading", { name: "Test Lab 1" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: /Lab pagination/i })).toBeNull();
 
     const six = Array.from({ length: 6 }, (_, i) => makeLab(i + 1));
-    await renderLabWithFixtures(six);
-    expect(screen.getByRole("heading", { name: "Test Lab 6" })).toBeInTheDocument();
+    renderLabWithFixtures(six);
+    expect(await screen.findByRole("heading", { name: "Test Lab 6" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: /Lab pagination/i })).toBeNull();
   });
 
@@ -83,35 +81,35 @@ describe("Home Lab Pagination", () => {
       makeLab(99, "draft"),
       makeLab(100, "archived"),
     ];
-    await renderLabWithFixtures(sevenWithDrafts);
-    expect(screen.getByRole("navigation", { name: /Lab pagination/i })).toBeInTheDocument();
+    renderLabWithFixtures(sevenWithDrafts);
+    expect(await screen.findByRole("navigation", { name: /Lab pagination/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Test Lab 1" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Test Lab 6" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Test Lab 7" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Test Lab 99" })).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Page 2" }));
-    expect(screen.getByRole("heading", { name: "Test Lab 7" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Test Lab 7" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Test Lab 1" })).toBeNull();
 
     const twelve = Array.from({ length: 12 }, (_, i) => makeLab(i + 1));
-    await renderLabWithFixtures(twelve, "/lab?page=2");
-    expect(screen.getByRole("heading", { name: "Test Lab 7" })).toBeInTheDocument();
+    renderLabWithFixtures(twelve, "/lab?page=2");
+    expect(await screen.findByRole("heading", { name: "Test Lab 7" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Test Lab 12" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next page" })).toBeDisabled();
 
     const thirteen = Array.from({ length: 13 }, (_, i) => makeLab(i + 1));
-    await renderLabWithFixtures(thirteen, "/lab?page=3");
-    expect(screen.getByRole("heading", { name: "Test Lab 13" })).toBeInTheDocument();
+    renderLabWithFixtures(thirteen, "/lab?page=3");
+    expect(await screen.findByRole("heading", { name: "Test Lab 13" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Page 3" })).toHaveAttribute("aria-current", "page");
   });
 
   it("resets pagination to page 1 when category filter changes", async () => {
     const thirteen = Array.from({ length: 13 }, (_, i) => makeLab(i + 1));
-    await renderLabWithFixtures(thirteen, "/lab?page=2");
-    expect(screen.getByRole("heading", { name: "Test Lab 7" })).toBeInTheDocument();
+    renderLabWithFixtures(thirteen, "/lab?page=2");
+    expect(await screen.findByRole("heading", { name: "Test Lab 7" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Network Security" }));
-    expect(screen.getByRole("heading", { name: "Test Lab 2" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Test Lab 2" })).toBeInTheDocument();
   });
 });

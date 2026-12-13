@@ -1,19 +1,74 @@
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { PageContainer } from "@/components/common/PageContainer";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { SafeMarkdown } from "@/components/common/SafeMarkdown";
-import { RESEARCH_INITIATIVES, RESEARCH_PUBLICATIONS } from "@/content/research";
-import { validateAndFilterPublished } from "@/content/publishing";
+import type { ResearchInitiative, ResearchPublication } from "@/content/research";
+import { getPublishedResearchBySlug } from "@/services/contentRepository";
 import NotFound from "./NotFound";
-
-const PUBLISHED_PUBLICATIONS = validateAndFilterPublished(RESEARCH_PUBLICATIONS);
 
 export default function ResearchDetail() {
   const { slug } = useParams<{ slug: string }>();
-  const initiative = RESEARCH_INITIATIVES.find((i) => i.slug === slug);
-  const publication = PUBLISHED_PUBLICATIONS.find((p) => p.slug === slug);
+  const [initiative, setInitiative] = useState<ResearchInitiative | null>(null);
+  const [publication, setPublication] = useState<ResearchPublication | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!slug) {
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+
+    getPublishedResearchBySlug(slug)
+      .then((res) => {
+        if (cancelled) return;
+        setInitiative(res.initiative);
+        setPublication(res.publication);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setInitiative(null);
+        setPublication(null);
+        setError("Unable to load research details right now.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
+  if (loading) {
+    return (
+      <SiteLayout>
+        <PageContainer>
+          <div className="rounded-xl border border-[#263344] bg-[#101925] p-8 text-sm text-[#94A3B8]">
+            Loading research details...
+          </div>
+        </PageContainer>
+      </SiteLayout>
+    );
+  }
+
+  if (error) {
+    return (
+      <SiteLayout>
+        <PageContainer>
+          <div className="rounded-xl border border-[#263344] bg-[#101925] p-8 text-sm text-[#94A3B8]">
+            {error}
+          </div>
+        </PageContainer>
+      </SiteLayout>
+    );
+  }
 
   if (!initiative && !publication) {
     return <NotFound />;
