@@ -1,0 +1,14 @@
+# Airtable portfolio CMS (preview)
+This repository uses a dedicated server-side GET endpoint at /api/content. Airtable is the only active source for lab and research data; no static fallback. Existing Supabase migrations and database are retained for rollback.
+
+## Preview setup
+1. Create an Airtable personal access token with only data.records:read scope, restricted to the Portfolio CMS base. Do not post the token in chat, source code, or logs.
+2. Add AIRTABLE_BASE_ID (base identifier) and AIRTABLE_READ_TOKEN (secret) as Preview environment variables in Vercel for feature/airtable-portfolio-cms; then redeploy that preview.
+3. Verify GET /api/content returns only published content, seven labs and five initiatives at migration baseline; check lab detail, pagination, research, missing slugs, and failure handling.
+4. Approve production separately, configure the same server-only environment variables there, and check the new deployment before retiring any old infrastructure.
+
+## Data contract
+Tables: Labs, Research Initiatives, Research Publications. Field names match the original SQL schema. Arrays and payload fields are JSON serialized. Stable id and slug must be unique within a table. Publication status must be explicitly published; missing/draft/archived rows are excluded. Publications referencing a non-public initiative are excluded. Do not store confidential material inside a published record.
+
+## Cache and quota
+The API caches only the validated public projection in function memory for at most three hours from refresh start. Concurrent misses coalesce; expired data is discarded and a failed refresh returns HTTP 503 instead of stale data. Browser/intermediary responses remain no-store; X-Content-Cache reports MISS, HIT or COALESCED. Updates, including archival, may take up to three hours to become visible on warm instances. For urgent removal, archive the record immediately and replace the active deployment with a fresh one (old deployment URLs can remain reachable, so protect/remove those separately if needed). Never publish confidential material. This is a per-instance best-effort cache, not a global quota ceiling: cold starts, concurrent instances, multiple deployments, pagination and other Airtable clients increase usage. Three calls per refresh at the baseline means about 744 calls in a 31-day month per continuously warm instance; monitor actual Airtable consumption and upgrade or implement a durable shared cache/rate budget if needed. No client-side write endpoint exists. The read token can access the base (not row-level RLS); the server applies the published-only boundary.
