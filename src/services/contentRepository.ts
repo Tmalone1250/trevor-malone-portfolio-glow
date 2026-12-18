@@ -149,7 +149,8 @@ let pending: Promise<PublicContent> | undefined;
 function getContent(): Promise<PublicContent> {
   if (!pending) {
     pending = (async () => {
-      const res = await fetch("/api/content", { cache: "no-store", credentials: "omit" });
+      // Preserve same-origin Vercel preview authentication; Airtable credentials stay server-side.
+      const res = await fetch("/api/content", { cache: "no-store", credentials: "same-origin" });
       if (!res.ok) throw new Error("Content unavailable.");
       const body: unknown = await res.json();
       if (!isRecord(body) || !Array.isArray(body.labs) || !Array.isArray(body.initiatives) || !Array.isArray(body.publications)) {
