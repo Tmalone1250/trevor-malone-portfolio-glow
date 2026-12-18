@@ -1,4 +1,4 @@
-import { loadPublishedContent } from "../server/airtableContent";
+import { loadPublishedContent } from "../server/airtableContent.js";
 
 export async function GET(request: Request): Promise<Response> {
   // Single canonical URL; reject arbitrary client-controlled filters and cache keys.
