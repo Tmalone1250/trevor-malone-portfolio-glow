@@ -105,16 +105,37 @@ async function list(table: Table, baseId: string, token: string, request: typeof
     url.searchParams.set("filterByFormula", "{publication_status}='published'");
     url.searchParams.set("pageSize", "100");
     if (offset) url.searchParams.set("offset", offset);
-    const response = await request(url, {headers:{Authorization:"Bearer " + token}, redirect:"error", signal:AbortSignal.timeout(8000)});
-    if (!response.ok) throw new Error("Content provider unavailable");
-    const body: unknown = await response.json();
-    if (!object(body) || !Array.isArray(body.records)) throw new Error("Invalid content response");
+    let response: Response;
+    try {
+      response = await request(url, {headers:{Authorization:"Bearer " + token}, redirect:"error", signal:AbortSignal.timeout(8000)});
+    } catch {
+      console.error("CMS diagnostic", {stage:"upstream transport", table});
+      throw new Error("Content provider unavailable");
+    }
+    if (!response.ok) {
+      console.error("CMS diagnostic", {stage:"upstream HTTP", table, status:response.status});
+      throw new Error("Content provider unavailable");
+    }
+    let body: unknown;
+    try { body = await response.json(); }
+    catch {
+      console.error("CMS diagnostic", {stage:"upstream JSON", table});
+      throw new Error("Invalid content response");
+    }
+    if (!object(body) || !Array.isArray(body.records)) {
+      console.error("CMS diagnostic", {stage:"upstream response shape", table});
+      throw new Error("Invalid content response");
+    }
     for (const record of body.records) {
       if (!object(record) || !object(record.fields)) throw new Error("Invalid content record");
       const row = record.fields;
       // Independently enforce publication status even if upstream filter is bypassed.
       if (row.publication_status !== "published") continue;
-      output.push(project(table, row));
+      try { output.push(project(table, row)); }
+      catch {
+        console.error("CMS diagnostic", {stage:"published record validation", table});
+        throw new Error("Invalid published record");
+      }
     }
     offset = text(body.offset) && body.offset ? body.offset : undefined;
     if (offset && (seen.has(offset) || seen.size >= 20)) throw new Error("Pagination limit");
@@ -126,7 +147,12 @@ async function list(table: Table, baseId: string, token: string, request: typeof
   return output;
 }
 export async function loadPublishedContent(baseId: string, token: string, request: typeof fetch = fetch) {
-  if (!/^app[a-zA-Z0-9]{14}$/.test(baseId) || !token.trim()) throw new Error("Content not configured");
+  const validBaseId = /^app[a-zA-Z0-9]{14}$/.test(baseId);
+  const tokenPresent = Boolean(token.trim());
+  if (!validBaseId || !tokenPresent) {
+    console.error("CMS diagnostic", {stage:"configuration", validBaseId, tokenPresent});
+    throw new Error("Content not configured");
+  }
   const [labs, initiatives, candidates] = await Promise.all([
     list("labs",baseId,token,request),list("initiatives",baseId,token,request),list("publications",baseId,token,request)
   ]);
