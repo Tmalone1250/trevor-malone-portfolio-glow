@@ -45,6 +45,7 @@ describe("Airtable frontend repository",()=>{
     const fetchSpy=vi.spyOn(globalThis,"fetch").mockImplementation(async()=>Response.json({labs:[{...lab,technologies:[],payload:{}},{...lab,id:"LAB-2",slug:"lab-two",technologies:[],payload:{}}],initiatives:[],publications:[]}));
     try {
       const page=await getPublishedLabsPage({page:2,pageSize:1,category:"all"});
+      expect(fetchSpy).toHaveBeenCalledWith("/api/content", { cache: "no-store", credentials: "same-origin" });
       expect(page.totalCount).toBe(2);
       expect(page.items[0].id).toBe("LAB-2");
       expect(await getPublishedLabBySlug("unknown")).toBeNull();
