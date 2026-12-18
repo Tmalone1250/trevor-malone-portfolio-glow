@@ -165,3 +165,27 @@ export async function loadPublishedContent(baseId: string, token: string, reques
   publications.sort((a,b) => String(b.published_at ?? "").localeCompare(String(a.published_at ?? "")) || String(a.id).localeCompare(String(b.id)));
   return {labs, initiatives, publications};
 }
+
+export const CONTENT_CACHE_TTL_MS = 3 * 60 * 60 * 1000;
+type PublishedContent = Awaited<ReturnType<typeof loadPublishedContent>>;
+
+// Per deployment/function instance. Cache only the fully validated, published projection.
+// Never serve expired content on error; concurrent misses share the same refresh.
+export function createPublishedContentCache(
+  load: () => Promise<PublishedContent>,
+  now: () => number = Date.now,
+) {
+  let entry: { data: PublishedContent; expiresAt: number } | undefined;
+  let pending: Promise<PublishedContent> | undefined;
+  return async () => {
+    const start = now();
+    if (entry && start < entry.expiresAt) return { data: entry.data, cache: "HIT" as const };
+    entry = undefined;
+    if (pending) return { data: await pending, cache: "COALESCED" as const };
+    pending = Promise.resolve().then(load).then(data => {
+      entry = { data, expiresAt: start + CONTENT_CACHE_TTL_MS };
+      return data;
+    }).finally(() => { pending = undefined; });
+    return { data: await pending, cache: "MISS" as const };
+  };
+}
