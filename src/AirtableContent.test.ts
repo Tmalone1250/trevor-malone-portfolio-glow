@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { loadPublishedContent } from "../server/airtableContent";
+import { CONTENT_CACHE_TTL_MS, createPublishedContentCache, loadPublishedContent } from "../server/airtableContent";
 import { getPublishedLabsPage, getPublishedLabBySlug } from "./services/contentRepository";
 
 const base = "app12345678901234";
@@ -54,5 +54,48 @@ describe("Airtable frontend repository",()=>{
   it("does not fall back to static content when API fails",async()=>{
     const fetchSpy=vi.spyOn(globalThis,"fetch").mockResolvedValue(new Response("",{status:503}));
     try { await expect(getPublishedLabBySlug("lab-one")).rejects.toThrow(); } finally { fetchSpy.mockRestore(); }
+  });
+});
+
+describe("Published content cache", () => {
+  it("coalesces concurrent requests and expires at the hard TTL, rechecking publication and relationships", async () => {
+    let clock = 0;
+    let archived = false;
+    const load = vi.fn(() => loadPublishedContent(base,"fixture",fakeFetch(
+      [{...lab,publication_status: archived ? "archived" : "published"}],
+      [{...initiative,publication_status: archived ? "archived" : "published"}],
+      [pub]
+    )));
+    const read = createPublishedContentCache(load, () => clock);
+    const [initial, simultaneous] = await Promise.all([read(), read()]);
+    expect(initial.cache).toBe("MISS");
+    expect(simultaneous.cache).toBe("COALESCED");
+    expect(initial.data.labs).toHaveLength(1);
+    expect(initial.data.publications).toHaveLength(1);
+    expect(load).toHaveBeenCalledTimes(1);
+    archived = true;
+    clock = CONTENT_CACHE_TTL_MS - 1;
+    expect((await read()).cache).toBe("HIT");
+    expect(load).toHaveBeenCalledTimes(1);
+    clock += 1;
+    const refreshed = await read();
+    expect(refreshed.cache).toBe("MISS");
+    expect(refreshed.data).toEqual({labs:[],initiatives:[],publications:[]});
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+  it("never returns expired data after failed refresh and allows recovery", async () => {
+    let clock = 0;
+    let fail = false;
+    const load = vi.fn(() => fail ? Promise.reject(new Error("unavailable")) :
+      loadPublishedContent(base,"fixture",fakeFetch([lab],[initiative],[pub])));
+    const read = createPublishedContentCache(load, () => clock);
+    await read();
+    clock = CONTENT_CACHE_TTL_MS;
+    fail = true;
+    await expect(read()).rejects.toThrow("unavailable");
+    await expect(read()).rejects.toThrow("unavailable");
+    fail = false;
+    expect((await read()).cache).toBe("MISS");
+    expect(load).toHaveBeenCalledTimes(4);
   });
 });
