@@ -1,4 +1,3 @@
-import { getSupabaseClient } from "@/lib/supabase";
 import type { LabCategory, LabExercise } from "@/content/lab";
 import type { ResearchInitiative, ResearchPublication } from "@/content/research";
 
@@ -141,123 +140,46 @@ function adaptPublicationRow(row: unknown): ResearchPublication {
   };
 }
 
-export async function getPublishedLabsPage(params: {
-  page: number;
-  pageSize: number;
-  category: "all" | LabCategory;
-}): Promise<PaginatedLabsResult> {
-  const client = getSupabaseClient();
+interface PublicContent {
+  labs: unknown[];
+  initiatives: unknown[];
+  publications: unknown[];
+}
+let pending: Promise<PublicContent> | undefined;
+function getContent(): Promise<PublicContent> {
+  if (!pending) {
+    pending = (async () => {
+      // Preserve same-origin Vercel preview authentication; Airtable credentials stay server-side.
+      const res = await fetch("/api/content", { cache: "no-store", credentials: "same-origin" });
+      if (!res.ok) throw new Error("Content unavailable.");
+      const body: unknown = await res.json();
+      if (!isRecord(body) || !Array.isArray(body.labs) || !Array.isArray(body.initiatives) || !Array.isArray(body.publications)) {
+        throw new Error("Unexpected response format.");
+      }
+      return { labs: body.labs, initiatives: body.initiatives, publications: body.publications };
+    })().finally(() => { pending = undefined; });
+  }
+  return pending;
+}
+export async function getPublishedLabsPage(params: { page: number; pageSize: number; category: "all" | LabCategory }): Promise<PaginatedLabsResult> {
+  const rows = (await getContent()).labs.map(adaptLabRow);
+  const filtered = params.category === "all" ? rows : rows.filter(row => row.category === params.category);
   const from = (params.page - 1) * params.pageSize;
-  const to = from + params.pageSize - 1;
-
-  let query = client
-    .from("labs")
-    .select("*", { count: "exact" })
-    .eq("publication_status", "published")
-    .order("sort_order", { ascending: true })
-    .order("id", { ascending: true })
-    .range(from, to);
-
-  if (params.category !== "all") {
-    query = query.eq("category", params.category);
-  }
-
-  const { data, count, error } = await query;
-  if (error) {
-    throw new Error("Unable to load lab exercises.");
-  }
-  if (!Array.isArray(data)) {
-    throw new Error("Unexpected response format.");
-  }
-
-  const rows: unknown[] = data;
-  return {
-    items: rows.map(adaptLabRow),
-    totalCount: typeof count === "number" ? count : rows.length,
-  };
+  return { items: filtered.slice(from, from + params.pageSize), totalCount: filtered.length };
 }
-
 export async function getPublishedLabBySlug(slug: string): Promise<LabExercise | null> {
-  const client = getSupabaseClient();
-  const { data, error } = await client
-    .from("labs")
-    .select("*")
-    .eq("slug", slug)
-    .eq("publication_status", "published")
-    .maybeSingle();
-
-  if (error) {
-    throw new Error("Unable to load lab details.");
-  }
-  if (!data) {
-    return null;
-  }
-  return adaptLabRow(data);
+  return (await getContent()).labs.map(adaptLabRow).find(row => row.slug === slug) ?? null;
 }
-
 export async function getPublishedResearchInitiatives(): Promise<ResearchInitiative[]> {
-  const client = getSupabaseClient();
-  const { data, error } = await client
-    .from("research_initiatives")
-    .select("*")
-    .eq("publication_status", "published")
-    .order("sort_order", { ascending: true })
-    .order("id", { ascending: true });
-
-  if (error) {
-    throw new Error("Unable to load research initiatives.");
-  }
-  if (!Array.isArray(data)) {
-    throw new Error("Unexpected response format.");
-  }
-  return data.map(adaptInitiativeRow);
+  return (await getContent()).initiatives.map(adaptInitiativeRow);
 }
-
 export async function getPublishedResearchPublications(): Promise<ResearchPublication[]> {
-  const client = getSupabaseClient();
-  const { data, error } = await client
-    .from("research_publications")
-    .select("*")
-    .eq("publication_status", "published")
-    .order("published_at", { ascending: false })
-    .order("id", { ascending: true });
-
-  if (error) {
-    throw new Error("Unable to load research publications.");
-  }
-  if (!Array.isArray(data)) {
-    throw new Error("Unexpected response format.");
-  }
-  return data.map(adaptPublicationRow);
+  return (await getContent()).publications.map(adaptPublicationRow);
 }
-
-export async function getPublishedResearchBySlug(slug: string): Promise<{
-  initiative: ResearchInitiative | null;
-  publication: ResearchPublication | null;
-}> {
-  const client = getSupabaseClient();
-  const [{ data: initData, error: initErr }, { data: pubData, error: pubErr }] =
-    await Promise.all([
-      client
-        .from("research_initiatives")
-        .select("*")
-        .eq("slug", slug)
-        .eq("publication_status", "published")
-        .maybeSingle(),
-      client
-        .from("research_publications")
-        .select("*")
-        .eq("slug", slug)
-        .eq("publication_status", "published")
-        .maybeSingle(),
-    ]);
-
-  if (initErr || pubErr) {
-    throw new Error("Unable to load research details.");
-  }
-
+export async function getPublishedResearchBySlug(slug: string): Promise<{ initiative: ResearchInitiative | null; publication: ResearchPublication | null }> {
+  const content = await getContent();
   return {
-    initiative: initData ? adaptInitiativeRow(initData) : null,
-    publication: pubData ? adaptPublicationRow(pubData) : null,
+    initiative: content.initiatives.map(adaptInitiativeRow).find(row => row.slug === slug) ?? null,
+    publication: content.publications.map(adaptPublicationRow).find(row => row.slug === slug) ?? null,
   };
 }
