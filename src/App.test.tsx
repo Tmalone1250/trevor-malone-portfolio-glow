@@ -36,12 +36,13 @@ describe("Mission 2028 Portfolio Application", () => {
       publication: null,
     }));
   });
-  it("renders the redesigned homepage with approved headline, 4 disciplines, and featured projects", () => {
+  it("renders the redesigned homepage with approved headline, 5 disciplines, and featured projects", () => {
     renderAtRoute("/");
     expect(
       screen.getByRole("heading", { name: /Building Intelligent Defensive Systems\./i })
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^Network Engineering$/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Systems Administration$/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^Defensive Cybersecurity$/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^Defensive AI$/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^Software Engineering$/i })).toBeInTheDocument();
@@ -49,6 +50,15 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(
       screen.getByRole("heading", { name: /Snorkel AI — Project Terminus/i })
     ).toBeInTheDocument();
+  });
+
+  it("renders systems administration study and accurately labels the first lab as planned", () => {
+    renderAtRoute("/systems-admin");
+    expect(screen.getByRole("heading", { name: /^Systems Administration$/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Linux System Inventory/i })).toBeInTheDocument();
+    expect(screen.getByText(/Execution and verification are pending/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /A\+ Study Repository/i })).toHaveAttribute("href", "https://github.com/Tmalone1250/a_plus");
+    expect(document.title).toBe("Systems Administration — Trevor Malone");
   });
 
   it("renders static professional contact links with verified email and no retired form", () => {
@@ -148,6 +158,8 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(screen.getByText(/Current Certification Preparation/i)).toBeInTheDocument();
     expect(screen.getByText(/Future Certification Objectives/i)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^CompTIA Network\+$/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^CompTIA A\+$/i })).toBeInTheDocument();
+    expect(CERTIFICATIONS.find((c) => c.id === "comptia-a-plus")?.category).toBe("current-preparation");
     expect(screen.getByRole("heading", { name: /^CompTIA Security\+$/i })).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: /AWS Solutions Architect – Associate/i })
@@ -370,6 +382,7 @@ describe("Mission 2028 Portfolio Application", () => {
       "/projects",
       "/research",
       "/lab",
+      "/systems-admin",
       "/certifications",
       "/articles",
       "/contact",
