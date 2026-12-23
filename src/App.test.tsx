@@ -52,11 +52,12 @@ describe("Mission 2028 Portfolio Application", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders systems administration study and accurately labels the first lab as planned", () => {
+  it("renders systems administration study and accurately labels the completed first inventory lab", () => {
     renderAtRoute("/systems-admin");
     expect(screen.getByRole("heading", { name: /^Systems Administration$/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Linux System Inventory/i })).toBeInTheDocument();
-    expect(screen.getByText(/Execution and verification are pending/i)).toBeInTheDocument();
+    expect(screen.getByText(/Completed read-only inventory/i)).toBeInTheDocument();
+    expect(screen.getByText(/VM deployment remains pending/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /A\+ Study Repository/i })).toHaveAttribute("href", "https://github.com/Tmalone1250/a_plus");
     expect(document.title).toBe("Systems Administration — Trevor Malone");
   });
