@@ -420,6 +420,24 @@ describe("Mission 2028 Portfolio Application", () => {
       "/media/lab-001-physical-topology.png"
     );
   });
+  it("renders all supported engineering roadmap statuses", async () => {
+    const lab = LAB_EXERCISES.find((entry) => entry.id === "LAB-001")!;
+    vi.mocked(contentRepo.getPublishedLabBySlug).mockResolvedValue({
+      ...lab,
+      roadmap: [
+        { version: "v0.1.0", title: "Historical baseline", status: "baseline" },
+        { version: "v0.2.0", title: "Main HQ checkpoint", status: "verified" },
+        { version: "v0.3.0", title: "Campus backbone", status: "verified" },
+        { version: "v0.4.0", title: "Access networks", status: "in-progress" },
+        { version: "v0.5.0", title: "Services", status: "planned" },
+      ],
+    });
+    renderAtRoute("/lab/alchemy-guild-corporate-campus-network");
+    expect(await screen.findByText("Established Baseline")).toBeInTheDocument();
+    expect(screen.getAllByText("Verified Checkpoint")).toHaveLength(2);
+    expect(screen.getByText("In Progress")).toBeInTheDocument();
+    expect(screen.getByText("Planned")).toBeInTheDocument();
+  });
   it("renders /lab/ospf-fundamentals-dynamic-routing with OSPF results, findings, and topology", async () => {
     renderAtRoute("/lab/ospf-fundamentals-dynamic-routing");
     expect(

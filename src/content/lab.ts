@@ -62,7 +62,7 @@ export interface LabExercise {
   physicalTopologyCaption?: string;
   baselineMetrics?: { label: string; value: string }[];
   auditFindings?: { id: string; finding: string; classification: string; notes: string }[];
-  roadmap?: { version: string; title: string; status: "baseline" | "planned" }[];
+  roadmap?: { version: string; title: string; status: "baseline" | "verified" | "in-progress" | "planned" }[];
   securityDisclosure?: string;
   addressingPlan?: string;
   implementationSteps?: string[];
