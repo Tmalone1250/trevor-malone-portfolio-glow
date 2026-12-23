@@ -66,7 +66,7 @@ CompTIA A+ is the current certification priority. Systems administration trainin
 
 | Lab | Description | Status |
 |---|---|---|
-| LAB-LNX-001 | Linux System Inventory | Planned; execution and validation pending |
+| LAB-LNX-001 | Linux System Inventory | Completed; read-only inventory and retention validation |
 
 **Study repository:** [A+ & Systems Administration Labs](https://github.com/Tmalone1250/a_plus)
 
