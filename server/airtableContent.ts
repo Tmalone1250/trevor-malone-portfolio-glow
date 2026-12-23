@@ -1,5 +1,6 @@
 // Server-only Airtable adapter. Never import this module into the browser bundle.
 const TABLES = {
+  systems: "Systems Administration",
   labs: "Labs",
   initiatives: "Research Initiatives",
   publications: "Research Publications",
@@ -68,6 +69,15 @@ function project(table: Table, row: Row): Row {
   required(row, common);
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(row.slug))) throw new Error("Invalid slug");
   const base = pick(row, common);
+  if (table === "systems") {
+    required(row, ["summary","kind","status"]);
+    if (!["baseline","roadmap","lab"].includes(String(row.kind)) ||
+        !["ongoing-study","planned","active","completed","proposed"].includes(String(row.status))) throw new Error("Invalid systems classification");
+    const link = row.documentation_url;
+    if (link !== undefined && (!safeLink(link) || !link.startsWith("https://"))) throw new Error("Invalid documentation URL");
+    if (row.kind === "lab" && row.status === "completed" && !link) throw new Error("Missing lab evidence");
+    return { ...base, ...pick(row, ["summary","kind","status","documentation_url"]), sort_order:sortOrder(row.sort_order) };
+  }
   if (table === "labs") {
     required(row, ["summary","category","difficulty","completion_status"]);
     if (!["Network Fundamentals","Routing & Switching","Network Services","Network Security","Monitoring & Troubleshooting","Infrastructure & Automation"].includes(String(row.category)) ||
@@ -146,13 +156,24 @@ async function list(table: Table, baseId: string, token: string, request: typeof
   }
   return output;
 }
-export async function loadPublishedContent(baseId: string, token: string, request: typeof fetch = fetch) {
+function validateConfig(baseId: string, token: string) {
   const validBaseId = /^app[a-zA-Z0-9]{14}$/.test(baseId);
   const tokenPresent = Boolean(token.trim());
   if (!validBaseId || !tokenPresent) {
     console.error("CMS diagnostic", {stage:"configuration", validBaseId, tokenPresent});
     throw new Error("Content not configured");
   }
+}
+
+export async function loadPublishedSystemsAdmin(baseId: string, token: string, request: typeof fetch = fetch) {
+  validateConfig(baseId, token);
+  const records = await list("systems",baseId,token,request);
+  records.sort((a,b) => Number(a.sort_order)-Number(b.sort_order) || String(a.id).localeCompare(String(b.id)));
+  return {records};
+}
+
+export async function loadPublishedContent(baseId: string, token: string, request: typeof fetch = fetch) {
+  validateConfig(baseId, token);
   const [labs, initiatives, candidates] = await Promise.all([
     list("labs",baseId,token,request),list("initiatives",baseId,token,request),list("publications",baseId,token,request)
   ]);
@@ -167,16 +188,15 @@ export async function loadPublishedContent(baseId: string, token: string, reques
 }
 
 export const CONTENT_CACHE_TTL_MS = 3 * 60 * 60 * 1000;
-type PublishedContent = Awaited<ReturnType<typeof loadPublishedContent>>;
 
 // Per deployment/function instance. Cache only the fully validated, published projection.
 // Never serve expired content on error; concurrent misses share the same refresh.
-export function createPublishedContentCache(
-  load: () => Promise<PublishedContent>,
+export function createPublishedContentCache<T>(
+  load: () => Promise<T>,
   now: () => number = Date.now,
 ) {
-  let entry: { data: PublishedContent; expiresAt: number } | undefined;
-  let pending: Promise<PublishedContent> | undefined;
+  let entry: { data: T; expiresAt: number } | undefined;
+  let pending: Promise<T> | undefined;
   return async () => {
     const start = now();
     if (entry && start < entry.expiresAt) return { data: entry.data, cache: "HIT" as const };
