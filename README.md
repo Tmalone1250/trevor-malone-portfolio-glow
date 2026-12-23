@@ -30,6 +30,7 @@ Core objectives include:
 
 | Domain | Focus |
 |---|---|
+| Systems Administration | Linux, Windows, Active Directory, virtualization, enterprise IT support |
 | Network Engineering | TCP/IP, VLANs, routing, switching, network troubleshooting |
 | Network Operations | Infrastructure monitoring, incident identification, service availability |
 | Cybersecurity | Network defense, security controls, vulnerability management |
@@ -59,6 +60,16 @@ All exercises are conducted within authorized, controlled lab environments.
 
 **Lab repository:** [Network+ Engineering Labs](https://github.com/Tmalone1250/network_plus)
 
+## Systems Administration Labs
+
+CompTIA A+ is the current certification priority. Systems administration training starts with Linux fundamentals and progresses toward Windows, virtualization and Active Directory. Labs will be published with sanitized evidence and verified results; planned exercises are not completed work.
+
+| Lab | Description | Status |
+|---|---|---|
+| LAB-LNX-001 | Linux System Inventory | Planned; execution and validation pending |
+
+**Study repository:** [A+ & Systems Administration Labs](https://github.com/Tmalone1250/a_plus)
+
 ## Research & Development
 
 My research direction focuses on applying artificial intelligence and software engineering to defensive cybersecurity challenges.
@@ -78,7 +89,8 @@ Research initiatives are exploratory unless explicitly identified as implemented
 
 Current certification focus:
 
-- CompTIA Network+ (N10-009) — In progress
+- CompTIA A+ (220-1201 and 220-1202) — Primary preparation focus
+- CompTIA Network+ (N10-009) — Networking labs ongoing; focused exam preparation resumes after A+
 
 Long-term development areas:
 
