@@ -183,3 +183,32 @@ export async function getPublishedResearchBySlug(slug: string): Promise<{ initia
     publication: content.publications.map(adaptPublicationRow).find(row => row.slug === slug) ?? null,
   };
 }
+
+
+export interface SystemsAdminRecord {
+  id: string;
+  title: string;
+  summary: string;
+  kind: "baseline" | "roadmap" | "lab";
+  status: import("@/content/types").ContentStatus;
+  href?: string;
+}
+
+export async function getPublishedSystemsAdmin(): Promise<SystemsAdminRecord[]> {
+  const res = await fetch("/api/systems-admin", { cache: "no-store", credentials: "same-origin" });
+  if (!res.ok) throw new Error("Systems administration content unavailable.");
+  const body: unknown = await res.json();
+  if (!isRecord(body) || !Array.isArray(body.records)) throw new Error("Unexpected response format.");
+  return body.records.map((row: unknown) => {
+    if (!isRecord(row) || row.publication_status !== "published" ||
+        typeof row.id !== "string" || typeof row.title !== "string" || typeof row.summary !== "string" ||
+        !["baseline","roadmap","lab"].includes(String(row.kind)) ||
+        !["ongoing-study","planned","active","completed","proposed"].includes(String(row.status))) {
+      throw new Error("Malformed systems administration record.");
+    }
+    const href = sanitizeUrl(row.documentation_url);
+    if ((row.documentation_url !== undefined && !href?.startsWith("https://")) ||
+        (row.kind === "lab" && row.status === "completed" && !href)) throw new Error("Invalid documentation link.");
+    return {id:row.id, title:row.title, summary:row.summary, kind:row.kind as SystemsAdminRecord["kind"], status:row.status as SystemsAdminRecord["status"], href};
+  });
+}
