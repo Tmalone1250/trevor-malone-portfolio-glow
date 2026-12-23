@@ -19,8 +19,8 @@ const LABS: { id: string; title: string; summary: string; status: ContentStatus;
   {
     id: "LAB-LNX-001",
     title: "Linux System Inventory",
-    summary: "Read-only inventory of operating system, kernel, CPU, memory, filesystems and storage to assess virtualization readiness. Execution and verification are pending.",
-    status: "planned",
+    summary: "Completed read-only inventory of operating system, kernel, CPU, memory and storage; interpreted encrypted LVM-backed root storage, corrected device identification through retesting, and proposed VM resources. VM deployment remains pending.",
+    status: "completed",
     href: "https://github.com/Tmalone1250/a_plus/blob/main/labs/LAB-LNX-001-Linux-System-Inventory/README.md",
   },
 ];
