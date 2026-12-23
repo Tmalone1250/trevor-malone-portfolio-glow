@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { label: "Projects", to: "/projects" },
   { label: "Research", to: "/research" },
   { label: "Home Lab", to: "/lab" },
+  { label: "Systems Admin", to: "/systems-admin" },
   { label: "Certifications", to: "/certifications" },
   { label: "Articles", to: "/articles" },
 ];
@@ -42,7 +43,7 @@ export function Navbar() {
         </Link>
 
         {/* Desktop */}
-        <div className="hidden items-center gap-6 md:flex">
+        <div className="hidden items-center gap-6 lg:flex">
           {NAV_ITEMS.map((item) => {
             const active = pathname === item.to;
             return (
@@ -77,7 +78,7 @@ export function Navbar() {
           aria-expanded={open}
           aria-controls="mobile-nav"
           onClick={() => setOpen((v) => !v)}
-          className="inline-flex items-center justify-center rounded-lg border border-[#263344] bg-[#101925] p-2 text-[#E2E8F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] md:hidden"
+          className="inline-flex items-center justify-center rounded-lg border border-[#263344] bg-[#101925] p-2 text-[#E2E8F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] lg:hidden"
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -87,7 +88,7 @@ export function Navbar() {
       {open && (
         <div
           id="mobile-nav"
-          className="border-t border-[#263344] bg-[#080D14] px-6 py-4 md:hidden"
+          className="border-t border-[#263344] bg-[#080D14] px-6 py-4 lg:hidden"
         >
           <div className="flex flex-col gap-3">
             {NAV_ITEMS.map((item) => {

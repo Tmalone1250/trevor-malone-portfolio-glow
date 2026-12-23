@@ -72,7 +72,15 @@ export const CERTIFICATIONS: CertificationEntry[] = [
     issuer: "Jason Dion",
     category: "completed-training",
     status: "completed",
-    notes: "Training course completed; certification exam preparation in progress.",
+    notes: "Training course completed; focused exam preparation will resume after A+ while networking labs continue.",
+  },
+  {
+    id: "comptia-a-plus",
+    title: "CompTIA A+",
+    issuer: "CompTIA",
+    category: "current-preparation",
+    status: "ongoing-study",
+    notes: "Primary certification focus: Core 1 (220-1201) and Core 2 (220-1202); foundational systems administration training in progress.",
   },
   {
     id: "comptia-network-plus",
@@ -80,6 +88,7 @@ export const CERTIFICATIONS: CertificationEntry[] = [
     issuer: "CompTIA",
     category: "current-preparation",
     status: "ongoing-study",
+    notes: "Networking practice continues; focused certification preparation will resume after A+.",
   },
   {
     id: "comptia-security-plus",
