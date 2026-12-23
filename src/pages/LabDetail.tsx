@@ -376,8 +376,14 @@ export default function LabDetail() {
                     <span className="font-mono text-[#E2E8F0]">
                       <strong className="text-[#38BDF8]">{r.version}</strong> — {r.title}
                     </span>
-                    <span className={r.status === "baseline" ? "font-mono text-emerald-400" : "font-mono text-[#94A3B8]"}>
-                      {r.status === "baseline" ? "Established Baseline" : "Planned"}
+                    <span className={
+                      r.status === "baseline" || r.status === "verified"
+                        ? "font-mono text-emerald-400"
+                        : r.status === "in-progress"
+                          ? "font-mono text-amber-400"
+                          : "font-mono text-[#94A3B8]"
+                    }>
+                      {r.status === "baseline" ? "Established Baseline" : r.status === "verified" ? "Verified Checkpoint" : r.status === "in-progress" ? "In Progress" : "Planned"}
                     </span>
                   </li>
                 ))}

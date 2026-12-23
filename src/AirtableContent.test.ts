@@ -31,6 +31,18 @@ describe("Airtable server content boundary",()=>{
     expect(data.publications.map(r=>r.id)).toEqual(["P-1"]);
     expect(data.labs[0].payload).toEqual({links:{repo:"https://github.com/example/repo"}});
   });
+  it("preserves all supported roadmap states and rejects unknown states",async()=>{
+    const roadmap = ["baseline","verified","in-progress","planned"].map((status,index)=>({
+      version: `v0.${index+1}.0`, title: `Milestone ${index+1}`,status
+    }));
+    const data = await loadPublishedContent(base,"fixture",fakeFetch(
+      [{...lab,payload:JSON.stringify({roadmap})}],[],[]
+    ));
+    expect(data.labs[0].payload).toEqual({roadmap});
+    await expect(loadPublishedContent(base,"fixture",fakeFetch(
+      [{...lab,payload:JSON.stringify({roadmap:[{...roadmap[0],status:"unknown"}]})}],[],[]
+    ))).rejects.toThrow("Invalid roadmap state");
+  });
   it("rejects malformed JSON and duplicate stable identifiers",async()=>{
     await expect(loadPublishedContent(base,"fixture",fakeFetch([{...lab,payload:"broken"}],[],[]))).rejects.toThrow();
     await expect(loadPublishedContent(base,"fixture",fakeFetch([lab,{...lab,slug:"duplicate"}],[],[]))).rejects.toThrow();

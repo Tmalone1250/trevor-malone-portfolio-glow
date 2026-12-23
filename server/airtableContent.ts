@@ -48,7 +48,7 @@ function payload(value: unknown): Row {
     result[k] = entries.map(entry => {
       if (!object(entry) || !fields.every(f => text(entry[f]))) throw new Error("Invalid lab detail");
       const output = pick(entry, fields);
-      if (k === "roadmap" && !["baseline","planned"].includes(String(entry.status))) throw new Error("Invalid roadmap state");
+      if (k === "roadmap" && !["baseline","verified","in-progress","planned"].includes(String(entry.status))) throw new Error("Invalid roadmap state");
       if (k === "troubleshootingIncidents") {
         if (!strings(entry.diagnosticCommands)) throw new Error("Invalid diagnostic commands");
         output.diagnosticCommands = entry.diagnosticCommands;
