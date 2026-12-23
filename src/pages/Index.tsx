@@ -51,13 +51,13 @@ export default function Index() {
         </PageContainer>
       </section>
 
-      {/* Four Technical Disciplines */}
+      {/* Technical Disciplines */}
       <section className="border-b border-[#263344]">
         <PageContainer>
           <SectionHeading
             eyebrow="Disciplines"
-            title="Four Technical Disciplines"
-            description="A structured foundation combining demonstrated software and security experience with ongoing network engineering study and planned defensive AI research."
+            title="Technical Disciplines"
+            description="A structured foundation combining demonstrated software and security experience with ongoing systems administration and network engineering study and planned defensive AI research."
           />
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {TECHNICAL_DISCIPLINES.map((discipline) => (
@@ -94,7 +94,7 @@ export default function Index() {
                 <StatusBadge status="ongoing-study" />
               </div>
               <p className="text-sm leading-relaxed text-[#94A3B8]">
-                Structured network engineering study (routing, switching, VLAN segmentation), home lab topology design, and planned research into defensive AI agents for network anomaly analysis.
+                CompTIA A+ preparation and systems administration training, ongoing network engineering practice (routing, switching, VLAN segmentation), home lab topology design, and planned defensive AI research.
               </p>
             </div>
           </div>
@@ -158,6 +158,9 @@ export default function Index() {
                   className="text-sm font-medium text-[#38BDF8] hover:underline"
                 >
                   Home Lab Overview →
+                </Link>
+                <Link to="/systems-admin" className="text-sm font-medium text-[#38BDF8] hover:underline">
+                  Systems Administration →
                 </Link>
               </div>
             </div>
