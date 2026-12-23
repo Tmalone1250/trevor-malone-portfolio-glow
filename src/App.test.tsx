@@ -20,6 +20,10 @@ function renderAtRoute(path: string) {
 describe("Mission 2028 Portfolio Application", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.spyOn(contentRepo, "getPublishedSystemsAdmin").mockResolvedValue([
+      {id:"SYS-LNX",title:"Linux Administration",summary:"System inventory",kind:"roadmap",status:"ongoing-study"},
+      {id:"LAB-LNX-001",title:"Linux System Inventory",summary:"Completed read-only inventory. VM deployment remains pending.",kind:"lab",status:"completed",href:"https://github.com/Tmalone1250/a_plus/blob/main/labs/LAB-LNX-001-Linux-System-Inventory/README.md"},
+    ]);
     vi.spyOn(contentRepo, "getPublishedLabsPage").mockImplementation(async ({ page, pageSize, category }) => {
       const published = LAB_EXERCISES.filter((l) => l.publicationStatus === "published");
       const filtered = category === "all" ? published : published.filter((l) => l.category === category);
@@ -36,12 +40,13 @@ describe("Mission 2028 Portfolio Application", () => {
       publication: null,
     }));
   });
-  it("renders the redesigned homepage with approved headline, 4 disciplines, and featured projects", () => {
+  it("renders the redesigned homepage with approved headline, 5 disciplines, and featured projects", () => {
     renderAtRoute("/");
     expect(
       screen.getByRole("heading", { name: /Building Intelligent Defensive Systems\./i })
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^Network Engineering$/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Systems Administration$/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^Defensive Cybersecurity$/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^Defensive AI$/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^Software Engineering$/i })).toBeInTheDocument();
@@ -49,6 +54,23 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(
       screen.getByRole("heading", { name: /Snorkel AI — Project Terminus/i })
     ).toBeInTheDocument();
+  });
+
+  it("renders systems administration study and accurately labels the completed first inventory lab", async () => {
+    renderAtRoute("/systems-admin");
+    expect(screen.getByRole("heading", { name: /^Systems Administration$/i })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /Linux System Inventory/i })).toBeInTheDocument();
+    expect(screen.getByText(/Completed read-only inventory/i)).toBeInTheDocument();
+    expect(screen.getByText(/VM deployment remains pending/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /A\+ Study Repository/i })).toHaveAttribute("href", "https://github.com/Tmalone1250/a_plus");
+    expect(document.title).toBe("Systems Administration — Trevor Malone");
+  });
+
+  it("shows a systems CMS error without static lab fallback", async () => {
+    vi.spyOn(contentRepo, "getPublishedSystemsAdmin").mockRejectedValue(new Error("Unavailable"));
+    renderAtRoute("/systems-admin");
+    expect(await screen.findByRole("alert")).toHaveTextContent(/temporarily unavailable/i);
+    expect(screen.queryByRole("heading", {name: /Linux System Inventory/i})).not.toBeInTheDocument();
   });
 
   it("renders static professional contact links with verified email and no retired form", () => {
@@ -148,6 +170,8 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(screen.getByText(/Current Certification Preparation/i)).toBeInTheDocument();
     expect(screen.getByText(/Future Certification Objectives/i)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^CompTIA Network\+$/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^CompTIA A\+$/i })).toBeInTheDocument();
+    expect(CERTIFICATIONS.find((c) => c.id === "comptia-a-plus")?.category).toBe("current-preparation");
     expect(screen.getByRole("heading", { name: /^CompTIA Security\+$/i })).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: /AWS Solutions Architect – Associate/i })
@@ -370,6 +394,7 @@ describe("Mission 2028 Portfolio Application", () => {
       "/projects",
       "/research",
       "/lab",
+      "/systems-admin",
       "/certifications",
       "/articles",
       "/contact",

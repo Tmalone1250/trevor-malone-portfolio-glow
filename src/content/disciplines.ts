@@ -10,6 +10,13 @@ export const TECHNICAL_DISCIPLINES: DisciplineItem[] = [
     focusAreas: ["TCP/IP & Subnetting", "VLANs & Segmentation", "Cisco Packet Tracer"],
   },
   {
+    id: "systems-administration",
+    title: "Systems Administration",
+    summary: "Developing practical Linux, Windows, virtualization and enterprise IT support skills through CompTIA A+ preparation and documented home lab exercises.",
+    status: "ongoing-study",
+    focusAreas: ["Linux Administration", "Windows & Active Directory", "Virtualization"],
+  },
+  {
     id: "defensive-cybersecurity",
     title: "Defensive Cybersecurity",
     summary:

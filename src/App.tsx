@@ -8,6 +8,7 @@ import ProjectDetail from "./pages/ProjectDetail";
 import Research from "./pages/Research";
 import ResearchDetail from "./pages/ResearchDetail";
 import Lab from "./pages/Lab";
+import SystemsAdmin from "./pages/SystemsAdmin";
 import LabDetail from "./pages/LabDetail";
 import Certifications from "./pages/Certifications";
 import Articles from "./pages/Articles";
@@ -40,6 +41,10 @@ const ROUTE_METADATA: Record<string, { title: string; description: string }> = {
     title: "Home Lab — Trevor Malone",
     description:
       "Network engineering home lab study covering routing, switching, network services, security, monitoring, and automation.",
+  },
+  "/systems-admin": {
+    title: "Systems Administration — Trevor Malone",
+    description: "CompTIA A+ preparation, Linux and Windows systems administration, and evidence-driven enterprise IT labs.",
   },
   "/certifications": {
     title: "Certifications — Trevor Malone",
@@ -136,6 +141,7 @@ const App = () => (
         <Route path="/research" element={<Research />} />
         <Route path="/research/:slug" element={<ResearchDetail />} />
         <Route path="/lab" element={<Lab />} />
+        <Route path="/systems-admin" element={<SystemsAdmin />} />
         <Route path="/lab/:slug" element={<LabDetail />} />
         <Route path="/certifications" element={<Certifications />} />
         <Route path="/articles" element={<Articles />} />
