@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { CONTENT_CACHE_TTL_MS, createPublishedContentCache, loadPublishedContent } from "../server/airtableContent";
-import { getPublishedLabsPage, getPublishedLabBySlug } from "./services/contentRepository";
+import { CONTENT_CACHE_TTL_MS, createPublishedContentCache, loadPublishedContent, loadPublishedSystemsAdmin } from "../server/airtableContent";
+import { getPublishedLabsPage, getPublishedLabBySlug, getPublishedSystemsAdmin } from "./services/contentRepository";
 
 const base = "app12345678901234";
 const lab = {id:"LAB-1",slug:"lab-one",title:"Lab one",summary:"Summary",category:"Network Security",difficulty:"Intermediate",completion_status:"completed",publication_status:"published",technologies:"[]",payload:JSON.stringify({links:{repo:"https://github.com/example/repo",pkt:"javascript:alert(1)"},unapprovedField:"SECRET"}),sort_order:1};
@@ -109,5 +109,37 @@ describe("Published content cache", () => {
     fail = false;
     expect((await read()).cache).toBe("MISS");
     expect(load).toHaveBeenCalledTimes(4);
+  });
+});
+
+
+describe("Systems administration Airtable boundary", () => {
+  const row = { id:"LAB-LNX-001",slug:"linux-inventory",title:"Linux Inventory",summary:"Verified lab",kind:"lab",status:"completed",publication_status:"published",documentation_url:"https://github.com/example/repo",sort_order:2,private_notes:"never return" };
+  const request = (...rows: object[]) => vi.fn(async (input: URL | RequestInfo) => {
+    const url = new URL(String(input));
+    expect(decodeURIComponent(url.pathname.split("/").pop()!)).toBe("Systems Administration");
+    expect(url.searchParams.get("filterByFormula")).toBe("{publication_status}='published'");
+    return response(rows);
+  }) as unknown as typeof fetch;
+  it("projects and sorts only published rows with no extra provider calls", async () => {
+    const mock = request(row,{...row,id:"SYS-LNX",slug:"linux",kind:"roadmap",status:"ongoing-study",sort_order:1},{...row,id:"draft",publication_status:"draft"});
+    const data = await loadPublishedSystemsAdmin(base,"fixture",mock);
+    expect(mock).toHaveBeenCalledTimes(1);
+    expect(data.records.map(r=>r.id)).toEqual(["SYS-LNX","LAB-LNX-001"]);
+    expect(data.records[1]).not.toHaveProperty("private_notes");
+  });
+  it("rejects completed labs without evidence, unsafe links and duplicate identifiers", async () => {
+    for (const rows of [[{...row,documentation_url:undefined}], [{...row,documentation_url:"javascript:alert(1)"}], [row,row]]) {
+      await expect(loadPublishedSystemsAdmin(base,"fixture",request(...rows))).rejects.toThrow();
+    }
+  });
+  it("reads the dedicated API and fails without a static fallback", async () => {
+    const spy = vi.spyOn(globalThis,"fetch").mockResolvedValue(Response.json({records:[row]}));
+    try {
+      expect((await getPublishedSystemsAdmin())[0].id).toBe(row.id);
+      expect(spy).toHaveBeenCalledWith("/api/systems-admin",{cache:"no-store",credentials:"same-origin"});
+      spy.mockResolvedValue(new Response("",{status:503}));
+      await expect(getPublishedSystemsAdmin()).rejects.toThrow();
+    } finally { spy.mockRestore(); }
   });
 });
