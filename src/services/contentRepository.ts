@@ -185,13 +185,20 @@ export async function getPublishedResearchBySlug(slug: string): Promise<{ initia
 }
 
 
+export interface SystemsAdminDetailSection {
+  title: string;
+  markdown: string;
+}
+
 export interface SystemsAdminRecord {
   id: string;
+  slug: string;
   title: string;
   summary: string;
   kind: "baseline" | "roadmap" | "lab";
   status: import("@/content/types").ContentStatus;
   href?: string;
+  detailSections?: SystemsAdminDetailSection[];
 }
 
 export async function getPublishedSystemsAdmin(): Promise<SystemsAdminRecord[]> {
@@ -201,7 +208,7 @@ export async function getPublishedSystemsAdmin(): Promise<SystemsAdminRecord[]> 
   if (!isRecord(body) || !Array.isArray(body.records)) throw new Error("Unexpected response format.");
   return body.records.map((row: unknown) => {
     if (!isRecord(row) || row.publication_status !== "published" ||
-        typeof row.id !== "string" || typeof row.title !== "string" || typeof row.summary !== "string" ||
+        typeof row.id !== "string" || typeof row.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(row.slug) || typeof row.title !== "string" || typeof row.summary !== "string" ||
         !["baseline","roadmap","lab"].includes(String(row.kind)) ||
         !["ongoing-study","planned","active","completed","proposed"].includes(String(row.status))) {
       throw new Error("Malformed systems administration record.");
@@ -209,6 +216,15 @@ export async function getPublishedSystemsAdmin(): Promise<SystemsAdminRecord[]> 
     const href = sanitizeUrl(row.documentation_url);
     if ((row.documentation_url !== undefined && !href?.startsWith("https://")) ||
         (row.kind === "lab" && row.status === "completed" && !href)) throw new Error("Invalid documentation link.");
-    return {id:row.id, title:row.title, summary:row.summary, kind:row.kind as SystemsAdminRecord["kind"], status:row.status as SystemsAdminRecord["status"], href};
+    let detailSections: SystemsAdminDetailSection[] | undefined;
+    if (row.kind === "lab" && row.detail_sections !== undefined) {
+      if (!Array.isArray(row.detail_sections) || row.detail_sections.length > 30) throw new Error("Invalid systems detail sections.");
+      detailSections = row.detail_sections.map((section: unknown) => {
+        if (!isRecord(section) || typeof section.title !== "string" || !section.title.trim() || section.title.length > 160 ||
+            typeof section.markdown !== "string" || !section.markdown.trim() || section.markdown.length > 30000) throw new Error("Invalid systems detail section.");
+        return {title:section.title,markdown:section.markdown};
+      });
+    }
+    return {id:row.id, slug:row.slug, title:row.title, summary:row.summary, kind:row.kind as SystemsAdminRecord["kind"], status:row.status as SystemsAdminRecord["status"], href, detailSections};
   });
 }

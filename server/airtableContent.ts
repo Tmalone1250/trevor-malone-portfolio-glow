@@ -65,6 +65,17 @@ function payload(value: unknown): Row {
   return result;
 }
 
+function systemsDetailSections(value: unknown): Row[] {
+  const parsed = json(value);
+  if (!Array.isArray(parsed) || parsed.length > 30) throw new Error("Invalid systems detail sections");
+  return parsed.map(section => {
+    if (!object(section)) throw new Error("Invalid systems detail section");
+    required(section, ["title","markdown"]);
+    if (String(section.title).length > 160 || String(section.markdown).length > 30000) throw new Error("Oversized systems detail section");
+    return pick(section, ["title","markdown"]);
+  });
+}
+
 function project(table: Table, row: Row): Row {
   required(row, common);
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(row.slug))) throw new Error("Invalid slug");
@@ -76,7 +87,8 @@ function project(table: Table, row: Row): Row {
     const link = row.documentation_url;
     if (link !== undefined && (!safeLink(link) || !link.startsWith("https://"))) throw new Error("Invalid documentation URL");
     if (row.kind === "lab" && row.status === "completed" && !link) throw new Error("Missing lab evidence");
-    return { ...base, ...pick(row, ["summary","kind","status","documentation_url"]), sort_order:sortOrder(row.sort_order) };
+    return { ...base, ...pick(row, ["summary","kind","status","documentation_url"]), sort_order:sortOrder(row.sort_order),
+      ...(row.kind === "lab" && row.detail_sections !== undefined && row.detail_sections !== "" ? { detail_sections: systemsDetailSections(row.detail_sections) } : {}) };
   }
   if (table === "labs") {
     required(row, ["summary","category","difficulty","completion_status"]);

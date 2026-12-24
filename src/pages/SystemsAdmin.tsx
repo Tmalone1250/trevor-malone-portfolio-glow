@@ -77,9 +77,9 @@ export default function SystemsAdmin() {
                 </div>
                 <h3 className="mt-3 text-lg font-semibold text-[#E2E8F0]">{lab.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#94A3B8]">{lab.summary}</p>
-                {lab.href && <a href={lab.href} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#38BDF8] hover:underline">
-                  Lab Documentation <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>}
+                <Link to={`/systems-admin/${lab.slug}`} className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#38BDF8] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]">
+                  View Lab Documentation →
+                </Link>
               </article>
             ))}
           </div>

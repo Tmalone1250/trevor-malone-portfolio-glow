@@ -45,7 +45,7 @@ export function Navbar() {
         {/* Desktop */}
         <div className="hidden items-center gap-6 lg:flex">
           {NAV_ITEMS.map((item) => {
-            const active = pathname === item.to;
+            const active = pathname === item.to || (item.to === "/systems-admin" && pathname.startsWith("/systems-admin/"));
             return (
               <Link
                 key={item.to}
@@ -92,7 +92,7 @@ export function Navbar() {
         >
           <div className="flex flex-col gap-3">
             {NAV_ITEMS.map((item) => {
-              const active = pathname === item.to;
+              const active = pathname === item.to || (item.to === "/systems-admin" && pathname.startsWith("/systems-admin/"));
               return (
                 <Link
                   key={item.to}
