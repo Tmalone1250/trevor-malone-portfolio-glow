@@ -9,6 +9,7 @@ import Research from "./pages/Research";
 import ResearchDetail from "./pages/ResearchDetail";
 import Lab from "./pages/Lab";
 import SystemsAdmin from "./pages/SystemsAdmin";
+import SystemsAdminLabDetail from "./pages/SystemsAdminLabDetail";
 import LabDetail from "./pages/LabDetail";
 import Certifications from "./pages/Certifications";
 import Articles from "./pages/Articles";
@@ -77,6 +78,12 @@ function getRouteMeta(pathname: string): { title: string; description: string } 
       description: "Research initiative scope, objectives, and technical publications.",
     };
   }
+  if (pathname.startsWith("/systems-admin/")) {
+    return {
+      title: "Systems Administration Lab — Trevor Malone",
+      description: "Systems administration lab objectives, implementation, verification, and lessons learned.",
+    };
+  }
   if (pathname.startsWith("/lab/")) {
     return {
       title: "Lab Exercise — Trevor Malone",
@@ -142,6 +149,7 @@ const App = () => (
         <Route path="/research/:slug" element={<ResearchDetail />} />
         <Route path="/lab" element={<Lab />} />
         <Route path="/systems-admin" element={<SystemsAdmin />} />
+        <Route path="/systems-admin/:slug" element={<SystemsAdminLabDetail />} />
         <Route path="/lab/:slug" element={<LabDetail />} />
         <Route path="/certifications" element={<Certifications />} />
         <Route path="/articles" element={<Articles />} />

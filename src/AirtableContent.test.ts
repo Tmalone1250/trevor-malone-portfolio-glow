@@ -128,15 +128,30 @@ describe("Systems administration Airtable boundary", () => {
     expect(data.records.map(r=>r.id)).toEqual(["SYS-LNX","LAB-LNX-001"]);
     expect(data.records[1]).not.toHaveProperty("private_notes");
   });
+  it("projects only public lab detail sections, ignoring unrelated fields and non-lab details", async () => {
+    const sections = JSON.stringify([{title:"Objective",markdown:"Verified **inventory**",private_notes:"SECRET"}]);
+    const data = await loadPublishedSystemsAdmin(base,"fixture",request(
+      {...row,detail_sections:sections},
+      {...row,id:"SYS-LNX",slug:"linux",kind:"roadmap",detail_sections:sections},
+      {...row,id:"DRAFT",slug:"draft",publication_status:"draft",detail_sections:sections}
+    ));
+    expect(data.records.find(r=>r.id===row.id)?.detail_sections).toEqual([{title:"Objective",markdown:"Verified **inventory**"}]);
+    expect(data.records.find(r=>r.id==="SYS-LNX")).not.toHaveProperty("detail_sections");
+    expect(data.records.find(r=>r.id==="DRAFT")).toBeUndefined();
+    await expect(loadPublishedSystemsAdmin(base,"fixture",request({...row,detail_sections:"invalid"}))).rejects.toThrow();
+  });
   it("rejects completed labs without evidence, unsafe links and duplicate identifiers", async () => {
     for (const rows of [[{...row,documentation_url:undefined}], [{...row,documentation_url:"javascript:alert(1)"}], [row,row]]) {
       await expect(loadPublishedSystemsAdmin(base,"fixture",request(...rows))).rejects.toThrow();
     }
   });
   it("reads the dedicated API and fails without a static fallback", async () => {
-    const spy = vi.spyOn(globalThis,"fetch").mockResolvedValue(Response.json({records:[row]}));
+    const spy = vi.spyOn(globalThis,"fetch").mockResolvedValue(Response.json({records:[{...row,detail_sections:[{title:"Objective",markdown:"Verified inventory"}]}]}));
     try {
-      expect((await getPublishedSystemsAdmin())[0].id).toBe(row.id);
+      const [record] = await getPublishedSystemsAdmin();
+      expect(record.id).toBe(row.id);
+      expect(record.slug).toBe(row.slug);
+      expect(record.detailSections).toEqual([{title:"Objective",markdown:"Verified inventory"}]);
       expect(spy).toHaveBeenCalledWith("/api/systems-admin",{cache:"no-store",credentials:"same-origin"});
       spy.mockResolvedValue(new Response("",{status:503}));
       await expect(getPublishedSystemsAdmin()).rejects.toThrow();

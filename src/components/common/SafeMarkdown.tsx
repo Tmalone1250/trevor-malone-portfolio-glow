@@ -2,9 +2,9 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { validateSafeImageUrl, validateSafeLinkUrl } from "@/lib/urlValidation";
 
-export function SafeMarkdown({ content }: { content: string }) {
+export function SafeMarkdown({ content, sectionContent = false }: { content: string; sectionContent?: boolean }) {
   return (
-    <div className="max-w-3xl">
+    <div className={sectionContent ? "min-w-0 max-w-full break-words" : "max-w-3xl"}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         urlTransform={(url, key) => {
@@ -14,10 +14,14 @@ export function SafeMarkdown({ content }: { content: string }) {
           return validateSafeLinkUrl(url) ?? "";
         }}
         components={{
-          h1: ({ children }) => (
+          h1: ({ children }) => sectionContent ? (
+            <h3 className="mt-6 mb-2 text-lg font-semibold text-[#E2E8F0]">{children}</h3>
+          ) : (
             <h1 className="mt-8 mb-4 text-2xl font-bold text-[#E2E8F0]">{children}</h1>
           ),
-          h2: ({ children }) => (
+          h2: ({ children }) => sectionContent ? (
+            <h3 className="mt-6 mb-2 text-lg font-semibold text-[#E2E8F0]">{children}</h3>
+          ) : (
             <h2 className="mt-8 mb-3 text-xl font-bold text-[#E2E8F0]">{children}</h2>
           ),
           h3: ({ children }) => (
