@@ -21,8 +21,8 @@ describe("Mission 2028 Portfolio Application", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     vi.spyOn(contentRepo, "getPublishedSystemsAdmin").mockResolvedValue([
-      {id:"SYS-LNX",title:"Linux Administration",summary:"System inventory",kind:"roadmap",status:"ongoing-study"},
-      {id:"LAB-LNX-001",title:"Linux System Inventory",summary:"Completed read-only inventory. VM deployment remains pending.",kind:"lab",status:"completed",href:"https://github.com/Tmalone1250/a_plus/blob/main/labs/LAB-LNX-001-Linux-System-Inventory/README.md"},
+      {id:"SYS-LNX",slug:"linux-administration",title:"Linux Administration",summary:"System inventory",kind:"roadmap",status:"ongoing-study"},
+      {id:"LAB-LNX-001",slug:"linux-system-inventory",detailSections:[{title:"Objective",markdown:"Verify **Ubuntu** inventory."},{title:"Verification",markdown:"| Check | Result |\n| --- | --- |\n| CPU | Verified |"}],title:"Linux System Inventory",summary:"Completed read-only inventory. VM deployment remains pending.",kind:"lab",status:"completed",href:"https://github.com/Tmalone1250/a_plus/blob/main/labs/LAB-LNX-001-Linux-System-Inventory/README.md"},
     ]);
     vi.spyOn(contentRepo, "getPublishedLabsPage").mockImplementation(async ({ page, pageSize, category }) => {
       const published = LAB_EXERCISES.filter((l) => l.publicationStatus === "published");
@@ -64,6 +64,29 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(screen.getByText(/VM deployment remains pending/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /A\+ Study Repository/i })).toHaveAttribute("href", "https://github.com/Tmalone1250/a_plus");
     expect(document.title).toBe("Systems Administration — Trevor Malone");
+    expect(screen.getByRole("link", {name: /View Lab Documentation/i})).toHaveAttribute("href", "/systems-admin/linux-system-inventory");
+  });
+
+  it("renders a systems lab detail from the CMS with evidence and return navigation", async () => {
+    renderAtRoute("/systems-admin/linux-system-inventory");
+    expect(await screen.findByRole("heading",{name:"Linux System Inventory",level:1})).toBeInTheDocument();
+    expect(screen.getByRole("heading",{name:"Objective",level:2})).toBeInTheDocument();
+    expect(screen.getByText("Ubuntu")).toBeInTheDocument();
+    expect(screen.getByRole("table")).toBeInTheDocument();
+    expect(screen.getByRole("link",{name:"Lab README"})).toHaveAttribute("href",expect.stringContaining("LAB-LNX-001"));
+    expect(screen.getByRole("link",{name:/Back to Systems Administration/i})).toHaveAttribute("href","/systems-admin");
+  });
+
+  it("rejects a roadmap slug as a lab detail", async () => {
+    renderAtRoute("/systems-admin/linux-administration");
+    expect(await screen.findByText(/page not found/i)).toBeInTheDocument();
+  });
+
+  it("shows a lab detail API failure without a static fallback", async () => {
+    vi.spyOn(contentRepo,"getPublishedSystemsAdmin").mockRejectedValue(new Error("Unavailable"));
+    renderAtRoute("/systems-admin/linux-system-inventory");
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Unable to load lab details/i);
+    expect(screen.queryByRole("heading",{name:"Linux System Inventory"})).not.toBeInTheDocument();
   });
 
   it("shows a systems CMS error without static lab fallback", async () => {
