@@ -268,7 +268,7 @@ describe("Mission 2028 Portfolio Application", () => {
     if (count === 0) {
       expect(await screen.findByText("No Publications Yet")).toBeInTheDocument();
     } else {
-      expect(await screen.findByRole("heading", { name: `Publication ${count}`, exact: true })).toBeInTheDocument();
+      expect(await screen.findByRole("heading", { name: `Publication ${count}` })).toBeInTheDocument();
     }
     expect(screen.queryAllByRole("link", { name: /Read Publication/i })).toHaveLength(Math.min(count, 6));
     if (count <= 6) {
@@ -279,13 +279,13 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(screen.getByRole("button", { name: "Page 1" })).toHaveAttribute("aria-current", "page");
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(screen.getAllByRole("link", { name: /Read Publication/i })).toHaveLength(Math.min(count - 6, 6));
-    expect(screen.queryByRole("heading", { name: `Publication ${count}`, exact: true })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: `Publication ${count}` })).not.toBeInTheDocument();
     const last = Math.ceil(count / 6);
     fireEvent.click(screen.getByRole("button", { name: `Page ${last}` }));
     expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
     expect(screen.getAllByRole("link", { name: /Read Publication/i })).toHaveLength(count - (last - 1) * 6);
     fireEvent.click(screen.getByRole("button", { name: "Page 1" }));
-    expect(screen.getByRole("heading", { name: `Publication ${count}`, exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: `Publication ${count}` })).toBeInTheDocument();
   });
 
   it("excludes drafts, rejects duplicate slugs/invalid metadata, and blocks unsafe markdown URLs", () => {
