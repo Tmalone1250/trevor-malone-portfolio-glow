@@ -251,6 +251,43 @@ describe("Mission 2028 Portfolio Application", () => {
     expect(screen.getByText("404")).toBeInTheDocument();
   });
 
+  it.each([0, 1, 6, 7, 8, 12, 13])("paginates %i research publications", async (count) => {
+    const pubs = Array.from({ length: count }, (_, i) => ({
+      id: `DAI-FN-${String(i + 1).padStart(3, "0")}`,
+      slug: `publication-${i + 1}`,
+      title: `Publication ${i + 1}`,
+      abstract: "Test abstract",
+      publicationStatus: "published" as const,
+      author: "Test",
+      publishedAt: "2026-12-27",
+      relatedInitiativeIds: [],
+      bodyMarkdown: "",
+    }));
+    vi.spyOn(contentRepo, "getPublishedResearchPublications").mockResolvedValue(pubs);
+    renderAtRoute("/research");
+    if (count === 0) {
+      expect(await screen.findByText("No Publications Yet")).toBeInTheDocument();
+    } else {
+      expect(await screen.findByRole("heading", { name: `Publication ${count}` })).toBeInTheDocument();
+    }
+    expect(screen.queryAllByRole("link", { name: /Read Publication/i })).toHaveLength(Math.min(count, 6));
+    if (count <= 6) {
+      expect(screen.queryByRole("navigation", { name: "Research publication pagination" })).not.toBeInTheDocument();
+      return;
+    }
+    expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Page 1" })).toHaveAttribute("aria-current", "page");
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getAllByRole("link", { name: /Read Publication/i })).toHaveLength(Math.min(count - 6, 6));
+    expect(screen.queryByRole("heading", { name: `Publication ${count}` })).not.toBeInTheDocument();
+    const last = Math.ceil(count / 6);
+    fireEvent.click(screen.getByRole("button", { name: `Page ${last}` }));
+    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
+    expect(screen.getAllByRole("link", { name: /Read Publication/i })).toHaveLength(count - (last - 1) * 6);
+    fireEvent.click(screen.getByRole("button", { name: "Page 1" }));
+    expect(screen.getByRole("heading", { name: `Publication ${count}` })).toBeInTheDocument();
+  });
+
   it("excludes drafts, rejects duplicate slugs/invalid metadata, and blocks unsafe markdown URLs", () => {
     const filtered = validateAndFilterPublished([
       { id: "1", slug: "pub-1", title: "Published", publicationStatus: "published" },

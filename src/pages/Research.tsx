@@ -14,6 +14,7 @@ import {
 export default function Research() {
   const [initiatives, setInitiatives] = useState<ResearchInitiative[]>([]);
   const [publications, setPublications] = useState<ResearchPublication[]>([]);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,7 +30,11 @@ export default function Research() {
       .then(([inits, pubs]) => {
         if (cancelled) return;
         setInitiatives(inits);
-        setPublications(pubs);
+        setPublications([...pubs].sort((a, b) => {
+          const date = (value?: string) => Date.parse(value ?? "") || 0;
+          return date(b.publishedAt) - date(a.publishedAt) || b.id.localeCompare(a.id, undefined, { numeric: true }) || a.slug.localeCompare(b.slug);
+        }));
+        setPage(1);
       })
       .catch(() => {
         if (cancelled) return;
@@ -45,6 +50,13 @@ export default function Research() {
       cancelled = true;
     };
   }, []);
+
+  const pageSize = 6;
+  const pageCount = Math.max(1, Math.ceil(publications.length / pageSize));
+  const currentPage = Math.min(page, pageCount);
+  const start = (currentPage - 1) * pageSize;
+  const visiblePublications = publications.slice(start, start + pageSize);
+  const pageButton = "rounded-md border border-[#263344] px-3 py-2 text-sm text-[#E2E8F0] hover:border-[#38BDF8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#38BDF8] disabled:opacity-40 disabled:cursor-not-allowed";
 
   return (
     <SiteLayout>
@@ -144,15 +156,18 @@ export default function Research() {
             <div className="rounded-xl border border-[#263344] bg-[#101925] p-8 text-sm text-[#94A3B8]">
               Loading publications...
             </div>
-          ) : error ? null : publications.length === 0 ? (
+          ) : error ? (
+            <EmptyStateCard title="Research Publications Unavailable" status="planned" description={error} />
+          ) : publications.length === 0 ? (
             <EmptyStateCard
               title="No Publications Yet"
               status="planned"
               description="No research publications have been published yet. Experiments will be documented here once conducted in authorized laboratory environments."
             />
           ) : (
+            <>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              {publications.map((pub) => (
+              {visiblePublications.map((pub) => (
                 <article
                   key={pub.id}
                   className="rounded-xl border border-[#263344] bg-[#101925] p-6"
@@ -168,6 +183,21 @@ export default function Research() {
                 </article>
               ))}
             </div>
+            {pageCount > 1 && (
+              <nav aria-label="Research publication pagination" className="mt-8 space-y-3">
+                <p role="status" className="text-center text-sm text-[#94A3B8]">
+                  Showing {start + 1}–{Math.min(start + pageSize, publications.length)} of {publications.length} publications
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <button type="button" className={pageButton} disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</button>
+                  {Array.from({ length: pageCount }, (_, i) => i + 1).map((number) => (
+                    <button type="button" key={number} aria-label={`Page ${number}`} aria-current={currentPage === number ? "page" : undefined} className={`${pageButton} ${currentPage === number ? "border-[#38BDF8] bg-[#38BDF8]/10 text-[#38BDF8]" : ""}`} onClick={() => setPage(number)}>{number}</button>
+                  ))}
+                  <button type="button" className={pageButton} disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>Next</button>
+                </div>
+              </nav>
+            )}
+            </>
           )}
         </section>
       </PageContainer>
